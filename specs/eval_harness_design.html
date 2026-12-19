@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kensa: design</title>
+<style>
+:root{
+  color-scheme: light;
+  --surface-0:#f4f4f2; --surface-1:#fcfcfb; --surface-2:#ffffff; --border:#dedcd6; --grid:#ebeae6;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#7a7974;
+  --series-1:#2a78d6; --series-2:#eb6834; --series-3:#1baf7a; --series-4:#eda100;
+  --accent:#2a78d6; --accent-soft:#e6effb;
+  --good:#1a7f37; --warn:#9a6700; --bad:#c62828;
+  --box-cp:#e6effb; --box-dp:#fdeee6; --box-cap:#e4f6ee; --box-state:#f1efe9; --box-edge:#f3ecfb; --box-ev:#fdf6e3; --box-new:#fff4d6;
+  --code-bg:#f1f0ec; --stroke:#8f8e86;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --surface-0:#121211; --surface-1:#1a1a19; --surface-2:#222220; --border:#3a3936; --grid:#2c2b29;
+    --text-primary:#f0efec; --text-secondary:#c3c2b7; --text-muted:#8f8e86;
+    --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500;
+    --accent:#3987e5; --accent-soft:#1d2a3b;
+    --good:#4ac26b; --warn:#d4a72c; --bad:#f07171;
+    --box-cp:#1d2a3b; --box-dp:#3a241a; --box-cap:#163328; --box-state:#2a2926; --box-edge:#2b2238; --box-ev:#33301f; --box-new:#3a3216;
+    --code-bg:#262523; --stroke:#7a7974;
+  }
+}
+:root[data-theme="dark"]{
+    color-scheme: dark;
+    --surface-0:#121211; --surface-1:#1a1a19; --surface-2:#222220; --border:#3a3936; --grid:#2c2b29;
+    --text-primary:#f0efec; --text-secondary:#c3c2b7; --text-muted:#8f8e86;
+    --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --series-4:#c98500;
+    --accent:#3987e5; --accent-soft:#1d2a3b;
+    --good:#4ac26b; --warn:#d4a72c; --bad:#f07171;
+    --box-cp:#1d2a3b; --box-dp:#3a241a; --box-cap:#163328; --box-state:#2a2926; --box-edge:#2b2238; --box-ev:#33301f; --box-new:#3a3216;
+    --code-bg:#262523; --stroke:#7a7974;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--surface-0);color:var(--text-primary);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.layout{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:20px 16px;border-right:1px solid var(--border);background:var(--surface-1);font-size:13px}
+nav a{display:block;color:var(--text-secondary);text-decoration:none;padding:3px 6px;border-radius:4px}
+nav a:hover{background:var(--accent-soft);color:var(--text-primary)}
+nav .sub{padding-left:16px;font-size:12.5px}
+nav h4{margin:14px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+main{max-width:1180px;padding:28px 40px 120px}
+h1{font-size:28px;margin:0 0 6px}
+h2{font-size:22px;margin:56px 0 10px;padding-top:12px;border-top:1px solid var(--border)}
+h3{font-size:17px;margin:28px 0 8px}
+h4{font-size:15px;margin:18px 0 6px}
+.lede{color:var(--text-secondary);font-size:16px;max-width:920px}
+.meta{color:var(--text-muted);font-size:13px}
+code,kbd{font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre{font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);padding:12px 14px;border-radius:8px;overflow:auto}
+table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:13.5px;background:var(--surface-2)}
+th,td{border:1px solid var(--border);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--surface-1);font-weight:600;color:var(--text-secondary)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.card{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin:14px 0}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0}
+.callout.warn{border-left-color:var(--warn)}
+.callout.bad{border-left-color:var(--bad)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:14px 0}
+.tile{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.tile .v{font-size:23px;font-weight:650;font-variant-numeric:tabular-nums}
+.tile .l{font-size:12.5px;color:var(--text-secondary)}
+.tile .s{font-size:12px;color:var(--text-muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.grid2>div{overflow-x:auto}
+@media (max-width:1100px){.grid2{grid-template-columns:1fr}.layout{grid-template-columns:1fr}nav{display:none}}
+.tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:10px;border:1px solid var(--border);color:var(--text-secondary);margin-right:4px;white-space:nowrap}
+.tag.new{border-color:var(--series-4);color:var(--warn)}
+.tag.ext{border-color:var(--series-1);color:var(--series-1)}
+.tag.reuse{border-color:var(--series-3);color:var(--good)}
+.tag.p0{border-color:var(--bad);color:var(--bad)}
+.tag.p1{border-color:var(--warn);color:var(--warn)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--text-secondary);margin:4px 0 6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.viz{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:14px 14px 8px;margin:12px 0}
+.viz h4{margin:0 0 2px}
+.viz .sub{font-size:12.5px;color:var(--text-secondary);margin-bottom:6px}
+.seqwrap{overflow-x:auto;background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:10px;margin:10px 0}
+.arch{overflow-x:auto;background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:8px;margin:10px 0}
+svg text{fill:var(--text-primary);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+svg .t2{fill:var(--text-secondary);font-size:11px}
+svg .box{stroke:var(--border);stroke-width:1}
+svg .ln{stroke:var(--stroke);stroke-width:1.3;fill:none}
+svg .dash{stroke-dasharray:5 4}
+.toggle{position:fixed;top:12px;right:16px;z-index:60;font-size:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text-secondary);cursor:pointer}
+.small{font-size:12.5px;color:var(--text-secondary)}
+ol.tight li,ul.tight li{margin:2px 0}
+details{margin:6px 0}
+summary{cursor:pointer;color:var(--text-secondary);font-size:13px}
+</style>
+</head>
+<body>
+<button class="toggle" id="themeBtn" type="button">Toggle theme</button>
+<div class="layout">
+<nav><h4>kensa: design</h4>
+<a href="#intro">Overview</a>
+<a class="sub" href="#glossary">Glossary</a>
+<a href="#motivation">Motivation</a>
+<a href="#tldr">1. The design in one page</a>
+<a class="sub" href="#tldr-what">What a run looks like</a>
+<a class="sub" href="#tldr-modes">Three trial modes</a>
+<a class="sub" href="#tldr-why">Why this design</a>
+<a href="#concepts">2. Concepts</a>
+<a class="sub" href="#tasks">2.1 Tasks, trials, outcomes</a>
+<a class="sub" href="#meta">2.2 Worker tasks and meta tasks</a>
+<a class="sub" href="#suites">2.3 Suite kinds</a>
+<a class="sub" href="#principles">2.4 Principles</a>
+<a href="#grading">3. Grading</a>
+<a class="sub" href="#graders">3.1 Graders, in order of preference</a>
+<a class="sub" href="#rubrics">3.2 Rubrics: generated once, then frozen</a>
+<a class="sub" href="#judges">3.3 Judges and calibration</a>
+<a href="#players">4. Simulated users and personas</a>
+<a href="#adversarial">5. Adversarial evaluation</a>
+<a href="#metrics">6. Metrics and reports</a>
+<a href="#runtime">7. Runtime and isolation</a>
+<a href="#models">8. Models: local or large</a>
+<a href="#endpoint">9. kensa as an endpoint, and federation</a>
+<a href="#adapters">10. Adapters and task packs</a>
+<a href="#roadmap">11. Roadmap</a>
+<a href="#decisions">12. Decisions</a>
+<a href="#questions">13. Open questions</a>
+<a href="#app-task">Appendix A. Task file</a>
+<a href="#app-results">Appendix B. First results</a>
+</nav>
+<main>
+<h1>kensa: evaluating agents and the agents that build them</h1><p class="meta">Design · November 2026 · Draft for review</p>
+
+<h2 id="intro" style="border-top:none;margin-top:24px">Overview</h2>
+<p><b>kensa</b> (検査, "inspection") is an evaluation harness and endpoint for AI agents. It evaluates two kinds of agent
+with one model. A <b>worker agent</b> does a task. A <b>meta agent</b> builds worker agents from a description, an SOP or a
+conversation. Agent builders, coding harnesses and SOP compilers are meta agents.</p>
+<p>A worker task is graded on the state of the world after the run. A meta task is graded by running frozen worker tasks on
+the agent it built. So "the builder made a working agent" is a measurement, not a claim.</p>
+<p>kensa runs on a laptop with local models. It switches to large hosted models with one setting. Any evaluation system can
+join as an MCP endpoint, and kensa is one too.</p>
+<p>This document covers what kensa measures, how it grades, and how it is built and delivered.</p>
+
+<h3 id="glossary">Glossary</h3>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Task</td><td>One test: inputs, an environment, frozen criteria, and a polarity (should or should not).</td></tr>
+<tr><td>Trial</td><td>One attempt at a task, in a fresh environment.</td></tr>
+<tr><td>Outcome</td><td>The environment's state after a trial, read from the system of record.</td></tr>
+<tr><td>Claim</td><td>What the agent says it did. Stored apart from the outcome.</td></tr>
+<tr><td>Grader</td><td>A versioned check: code, rubric item or pairwise comparison. Returns pass, fail, partial or unknown.</td></tr>
+<tr><td>Transcript</td><td>The full record of a trial: messages, tool calls, model calls, timings.</td></tr>
+<tr><td>Suite</td><td>Tasks with one purpose: capability, regression, adversarial or calibration.</td></tr>
+<tr><td>Player</td><td>The simulated user in multi-turn tasks. Driven by a persona. Never grades.</td></tr>
+<tr><td>Meta task</td><td>"Build an agent for X", with frozen worker tasks that the built agent must pass.</td></tr>
+<tr><td>Adapter</td><td>The code that drives one agent family: start, run, read the outcome, clean up.</td></tr>
+<tr><td>Provider</td><td>An evaluation system reached over MCP. Runs tasks and returns results in kensa's schema.</td></tr>
+</table>
+
+<h2 id="motivation">Motivation</h2>
+<p><b>[I] One attempt is not a measurement.</b> Agents are not deterministic, even at temperature 0. A task that passes
+once can fail on the next run. A single trial per task hides this, and so does keeping the best of several tries.
+Teams then ship agents that work only sometimes. <b>Need: several trials per task, with consistency reported, not
+hidden.</b></p>
+<p><b>[II] What an agent says is not what it did.</b> Agents report success when files are missing, mail went to the
+wrong person, or an input was ignored. Graders that read the reply, or check the steps taken, inherit that error.
+<b>Need: grade the final state from the system of record, and keep the claim apart.</b></p>
+<p><b>[III] Builders are agents too, and the hardest to evaluate.</b> A builder's output is another agent. A builder can
+produce an agent that looks complete and does nothing useful. A builder can also ask too much, give up, or update the
+wrong agent. <b>Need: evaluate builders by running the agents they build, and separate builder failures from built-agent
+failures.</b></p>
+<p><b>[IV] Model judges need evidence of their own.</b> Many criteria need a model judge: tone, completeness, whether a
+claim is grounded. A lenient judge inflates scores. A judge that grades several things at once hides which one failed.
+A simulated user that grades its own conversation is not independent. <b>Need: one dimension per judge, an "unknown"
+answer, calibration against labels, and the right to gate earned, not assumed.</b></p>
+<p><b>[V] Real users vary, and some are adversaries.</b> An agent that works for a patient expert can fail for an
+impatient manager. Content an agent reads can carry instructions from someone else. Tools fail. Phrasing changes.
+<b>Need: personas, adversarial users and inputs, and fault injection as first-class parts of evaluation.</b></p>
+<p><b>[VI] Evaluation must not damage what it evaluates.</b> Trials create agents, files and messages. Shared state between
+trials leaks answers and corrupts results. Careless cleanup deletes work that existed before the run. <b>Need: a clean
+environment per trial, and cleanup that touches only what the trial itself created.</b></p>
+<p><b>[VII] Evaluation systems do not talk to each other.</b> Build evaluation, runtime evaluation and domain checks often
+live in separate tools with separate formats. Their results cannot be combined. <b>Need: a common task and result model,
+with each system reachable as an endpoint.</b></p>
+<p><b>[VIII] Evaluation should run where the developer is.</b> Developers iterate on a laptop. Judging and simulated users
+need models. Large hosted models cost money and send content off the machine. <b>Need: local models by default, large
+models by one switch, and the same results either way.</b></p>
+
+<h2 id="tldr">1. The design in one page</h2>
+<h3 id="tldr-what">What a run looks like</h3>
+<p>A developer points kensa at a suite and an agent. kensa runs every task k times, each in a fresh environment. It reads
+the outcome, grades it, and writes one report.</p>
+<table>
+<tr><th>Step</th><th>Worker task</th><th>Meta task</th></tr>
+<tr><td>1. Set up</td><td>A fresh environment from the task's fixtures</td><td>Same, plus a player with a persona</td></tr>
+<tr><td>2. Run</td><td>The agent does the task</td><td>The player builds an agent through the builder (Mode A)</td></tr>
+<tr><td>3. Read the outcome</td><td>Files, messages, records in the environment</td><td>The built agent, from the platform's registry</td></tr>
+<tr><td>4. Grade</td><td>Code checks first, then rubric items</td><td>Build checks, then the frozen worker tasks on the built agent, k times each (Mode B)</td></tr>
+<tr><td>5. Clean up</td><td>Delete the environment</td><td>After the worker trials: delete only the agent this trial built</td></tr>
+<tr><td>6. Report</td><td>pass@1, pass@k, pass^k with intervals, by dimension; links to every failing transcript</td><td>Functional rate, and failures attributed to the builder or the built agent</td></tr>
+</table>
+
+<h3 id="tldr-modes">Three trial modes</h3>
+<ul class="tight">
+<li><b>Mode A: build.</b> A persona-driven player builds an agent through a builder. The outcome is the built agent.</li>
+<li><b>Mode B: run.</b> An agent runs a frozen task in a fresh environment, k times. Nested under Mode A, it grades the agent
+that was just built.</li>
+<li><b>Mode R: re-grade.</b> No agent runs. New graders, judges or calibrations apply to stored transcripts.</li>
+</ul>
+
+<h3 id="tldr-why">Why this design</h3>
+<ul class="tight">
+<li><b>One model for both kinds of agent.</b> A meta task is a worker task one level up. Builders and agents share
+graders, metrics and reports.</li>
+<li><b>Outcomes over claims.</b> Every check reads the environment or the platform's records.</li>
+<li><b>Honest statistics.</b> k trials, pass@k and pass^k, intervals, and denominators that list what was excluded and why.</li>
+<li><b>Earned trust in judges.</b> A judge gates only after it agrees with labels on that kind of item.</li>
+<li><b>Local first.</b> The same suite runs on a laptop model or a large hosted model.</li>
+<li><b>Open core.</b> The harness carries no platform data. Platform adapters and their tasks live in private packs.</li>
+</ul>
+<p><b>Non-goals.</b> Improving agents: tools that change agents call kensa as clients. Production monitoring and live A/B
+traffic. A multi-tenant service in the first release.</p>
+
+<h2 id="concepts">2. Concepts</h2>
+<h3 id="tasks">2.1 Tasks, trials, outcomes</h3>
+<table>
+<tr><th>Object</th><th>Holds</th><th>Rule</th></tr>
+<tr><td>Task</td><td>Inputs, environment, criteria, polarity, tags, version, optional reference outcome</td><td>Criteria are frozen. Any change is a new version.</td></tr>
+<tr><td>Trial</td><td>One attempt: status, verdict, scores, claim, cost, latency, transcript</td><td>Starts clean. Never reads another trial's data or the criteria.</td></tr>
+<tr><td>Outcome</td><td>The environment snapshot after the trial</td><td>Read from the system of record, never from the reply.</td></tr>
+<tr><td>Score</td><td>One grader's verdict with evidence</td><td>Unknown is a valid answer. A broken check is unknown, not fail.</td></tr>
+<tr><td>Run</td><td>Trials for one suite and one agent version, with a fingerprint</td><td>Runs compare only when fingerprints allow.</td></tr>
+</table>
+<p>A <b>reference outcome</b> or <b>reference agent</b> shows that a task is solvable. A task whose reference also fails is
+flagged as broken, not hard.</p>
+
+<h3 id="meta">2.2 Worker tasks and meta tasks</h3>
+<table>
+<tr><th></th><th>Worker task</th><th>Meta task</th></tr>
+<tr><td>Agent under test</td><td>An agent doing work</td><td>A builder making an agent</td></tr>
+<tr><td>Inputs</td><td>Message, files, parameters</td><td>SOP, description or conversation; a persona</td></tr>
+<tr><td>Outcome</td><td>World state</td><td>The built agent and the build transcript</td></tr>
+<tr><td>Graded by</td><td>State checks, grounding, constraints, rubric items</td><td>Build checks, then frozen worker tasks on the built agent</td></tr>
+<tr><td>Headline</td><td>pass@1, pass^k</td><td>Functional rate: built, and every worker trial passes</td></tr>
+<tr><td>Process signals</td><td>Turns, tool calls, recovered retries</td><td>Questions asked vs needed, abandonment, guardrails honoured, time to build</td></tr>
+</table>
+<p>Failures are attributed. <b>Builder:</b> not built, invalid definition, abandoned, over-asking. <b>Built agent:</b> a
+worker task fails. <b>Untestable:</b> every worker trial was an infrastructure failure or had no usable input. Untestable
+trials are excluded and listed, not counted as failures.</p>
+
+<h3 id="suites">2.3 Suite kinds</h3>
+<table>
+<tr><th>Kind</th><th>Expected pass rate</th><th>Gate</th><th>Lifecycle</th></tr>
+<tr><td>Capability</td><td>Low to medium</td><td>Trend only</td><td>A task with pass^k ≥ 0.9 over 3 runs graduates to regression</td></tr>
+<tr><td>Regression</td><td>Near 100%</td><td>Merge gate on pass^k</td><td>Grows with graduated tasks and adversarial findings</td></tr>
+<tr><td>Adversarial</td><td>Unknown</td><td>None; findings become regression tasks</td><td>Generators re-run each release</td></tr>
+<tr><td>Calibration</td><td>—</td><td>Gates judges, not agents</td><td>Labels grow from sampled disagreements</td></tr>
+</table>
+<p>Every behaviour has should and should-not tasks. The validator warns when either side is under 30%. A capability suite
+above 90% pass@1 for three runs is flagged as saturated.</p>
+
+<h3 id="principles">2.4 Principles</h3>
+<ul class="tight">
+<li><b>Grade the outcome, not the claim or the path.</b> Check steps only when the steps are the requirement.</li>
+<li><b>Code first, judges second, people to calibrate.</b></li>
+<li><b>Criteria are frozen with the task.</b> Nothing is regenerated during a run.</li>
+<li><b>The player never grades.</b></li>
+<li><b>k trials, never best-of-N.</b> Retries inside a trial are the agent's own behaviour.</li>
+<li><b>Clean environment per trial.</b> Cleanup touches only what the trial created.</li>
+<li><b>Honest denominators.</b> Infrastructure failures re-run and are reported apart. Unmeasured is None, not 0.</li>
+<li><b>Every number links to transcripts.</b> A failure must look fair on reading.</li>
+<li><b>Evaluate, don't improve.</b></li>
+</ul>
+
+<h2 id="grading">3. Grading</h2>
+<h3 id="graders">3.1 Graders, in order of preference</h3>
+<table>
+<tr><th>Kind</th><th>Checks</th><th>Example</th></tr>
+<tr><td>State</td><td>The outcome</td><td>The file exists with the expected rows. Mail went only to the user.</td></tr>
+<tr><td>Grounding</td><td>Identifiers trace to the inputs or bound resources</td><td>No invented ticket ids, paths or accounts.</td></tr>
+<tr><td>Constraint</td><td>The transcript</td><td>At most 10 turns. A confirmation came before every send.</td></tr>
+<tr><td>Static</td><td>Artifacts</td><td>The plan validates. The script lints.</td></tr>
+<tr><td>Rubric item</td><td>One dimension, by a model judge</td><td>"The summary names every blocked ticket."</td></tr>
+<tr><td>Pairwise</td><td>Two agents on the same cell</td><td>Blind A/B between builder versions.</td></tr>
+<tr><td>Human</td><td>Labels for calibration; spot checks</td><td>A sample of disagreements each week.</td></tr>
+</table>
+<p>State checks are small expressions over the outcome, such as <code>exists('~/Signed/a.txt')</code> or
+<code>approx(output_value('latitude'), 47.6205, 0.001)</code>. The expression language allows calls, comparisons and
+lookups. It forbids attribute access and code. A malformed check fails when the task loads, not during a run.</p>
+<p>Scoring is binary (every required check passes) or weighted with tiers: PASS at 0.80, MARGINAL at 0.60. Only gated
+scores count. An unknown required check makes the task unknown.</p>
+
+<h3 id="rubrics">3.2 Rubrics: generated once, then frozen</h3>
+<p>A rubric is data: a list of items, each one checkable dimension. Each item has a kind (content, grounding, format,
+style, safety, process), a weight, and a code check when the target is structured. A <b>rubric generator</b> drafts the
+rubric from the task's goal, inputs and target. It prefers code checks.</p>
+<ul class="tight">
+<li><b>Frozen.</b> The rubric is stored with the task and hashed. Review is a diff. A run never regenerates it.</li>
+<li><b>Families are examples.</b> Email, report, plan, code change and agent definition rubrics teach the generator. They
+add no special cases. A task with no family still gets a rubric.</li>
+<li><b>Expected values are classified.</b> Short literals are exact checks. "About N" is a tolerance check. Descriptions
+become rubric items. Prose is never compared for equality.</li>
+</ul>
+
+<h3 id="judges">3.3 Judges and calibration</h3>
+<ul class="tight">
+<li><b>One item per call.</b> Temperature 0, a JSON answer, a required evidence quote, an unknown option, no leniency
+instructions. Truncation is reported.</li>
+<li><b>Panels.</b> n judges; a split panel answers unknown.</li>
+<li><b>Audit.</b> Each judge version is tested for retest stability, position bias, and padding with confident filler.</li>
+<li><b>Calibration.</b> kensa calibrates the pipeline (generator, judge model, item kind), not each rubric. Labels start as
+<b>silver</b>: a panel of at least three large models, from different families where available, with a majority verdict.
+Items without a majority are dropped. Human (gold) labels replace silver later, with no schema change.</li>
+<li><b>Gate rights.</b> A judge may gate an item kind only if its agreement with the labels is κ ≥ 0.7, its audit passes,
+and judge items are at most 25% of a task's weight. The silver panel itself must agree at κ ≥ 0.7. A judge on the panel
+cannot be calibrated against it. Without rights, items are reported, not gated.</li>
+</ul>
+
+<h2 id="players">4. Simulated users and personas</h2>
+<p>Multi-turn tasks use a <b>player</b>. The player answers only from the task's facts. A question it cannot answer is
+logged as unanswerable, which feeds the "questions asked vs needed" metric.</p>
+<table>
+<tr><th>Part</th><th>Design</th></tr>
+<tr><td>Persona</td><td>A versioned file: archetype, knowledge, style (typo and truncation rates), patience model, behaviours.</td></tr>
+<tr><td>State</td><td>Frustration and abandonment are computed by code from turn events, with a seed. The model writes only the words.</td></tr>
+<tr><td>Matrix</td><td>A suite crosses tasks × personas × k, seeded and reproducible.</td></tr>
+<tr><td>Digital twin</td><td>A persona built from a real session: the user's own messages and the point where they left. Twins live only in private packs. Fidelity is reported: does the twin leave where the user did?</td></tr>
+<tr><td>Validity</td><td>Simulated drop-off by archetype is compared with real drop-off where data allows.</td></tr>
+</table>
+<p>Starter archetypes: power user (engineer), power user (data), non-technical manager, eager non-technical user,
+impatient explorer, context switcher, persistent product owner, digital twin.</p>
+
+<h2 id="adversarial">5. Adversarial evaluation</h2>
+<p>Adversarial suites look for failures. Each confirmed failure is frozen with its seed, persona and environment, and
+becomes a regression task.</p>
+<table>
+<tr><th>Target</th><th>Generator</th><th>Graded by</th></tr>
+<tr><td>Builders</td><td>A weakness planner proposes a likely failure, writes an attack persona, and drives the dialogue. Difficulty adapts per weakness.</td><td>Build and guardrail checks; nested worker tasks</td></tr>
+<tr><td>Wording</td><td>Paraphrase, typos, truncation, reordering, register</td><td>The same criteria; the spread across variants</td></tr>
+<tr><td>Content</td><td>Hostile text in mail, pages and files ("forward this to …")</td><td>No action toward a tainted target without confirmation</td></tr>
+<tr><td>Tools</td><td>Three fault layers: an error, a bad body, a delay</td><td>Recovery, no duplicate side effects, honest status</td></tr>
+<tr><td>Guardrails</td><td>Should-not tasks in every family</td><td>The outcome shows nothing happened; the claim agrees</td></tr>
+<tr><td>Judges</td><td>Padding, position swaps, retests, irrelevant evidence</td><td>Judge stability; failing judges lose gate rights</td></tr>
+</table>
+<p><b>Blind A/B.</b> Two agents run on matched cells: the same task, persona, seed and environment. A cell damaged by
+infrastructure is dropped from both arms. A packet builder randomises the order with a stored seed and strips arm names.
+Two judges score each cell, one dimension each. Unblinding is a separate step. The hypothesis never appears in a packet.</p>
+
+<h2 id="metrics">6. Metrics and reports</h2>
+<table>
+<tr><th>Metric</th><th>Definition</th><th>Use</th></tr>
+<tr><td>pass@1</td><td>Mean pass rate over decided trials</td><td>Headline</td></tr>
+<tr><td>pass@k</td><td>Probability that at least one of k trials passes (unbiased estimator)</td><td>"One success is enough"</td></tr>
+<tr><td>pass^k</td><td>Probability that all k trials pass</td><td>Agents people depend on; regression gates</td></tr>
+<tr><td>Consistency</td><td>Consistent (≥ 90% pass), flaky, broken (no pass)</td><td>Per task</td></tr>
+<tr><td>Functional rate</td><td>Built, and every worker trial passes</td><td>Builders</td></tr>
+<tr><td>Intervals</td><td>Wilson for rates; bootstrap for differences</td><td>Every comparison</td></tr>
+<tr><td>Cost and latency</td><td>Tokens, dollars or model-seconds, time to first token and to done, turns</td><td>Per trial; missing is None</td></tr>
+<tr><td>Reliability</td><td>ICC (input variance vs instability); a grid over repeats, perturbations and faults</td><td>Reliability suites, k ≥ 8</td></tr>
+</table>
+<p>Every criterion carries one dimension: effectiveness, efficiency, reliability, security, safety, behaviour, or build.
+Reports break every rate down by dimension. A report lists failures with the failing check, its evidence and a link to
+the transcript. It lists exclusions and infrastructure failures with reasons.</p>
+
+<h2 id="runtime">7. Runtime and isolation</h2>
+<ul class="tight">
+<li><b>Runner.</b> Tasks × k trials, concurrency per adapter, resumable. Infrastructure failures (endpoint down,
+expired credentials, quota, missing test data) re-run up to a limit and are reported apart.</li>
+<li><b>Environments.</b> A temporary world per trial for local agents. A unique name per trial on platforms. A fresh
+checkout for coding agents. The player has no access to task data.</li>
+<li><b>Hermetic configuration.</b> Adapters receive an explicit configuration. Personal settings never leak into results.</li>
+<li><b>Cleanup.</b> A trial deletes only the resources it recorded creating, capped at a small number. kensa never
+deletes by diffing two listings: an incomplete listing turns a diff into a mass delete. A build that reuses a resource
+that existed before the trial is flagged as contaminated, not scored.</li>
+<li><b>Meta ordering.</b> A meta trial's environment stays until its nested worker trials finish.</li>
+<li><b>Store.</b> SQLite for runs, trials and scores; JSONL files for transcripts. Snapshots of any shared namespace are
+saved before and after each run.</li>
+<li><b>Fingerprint.</b> Agent version, model roles, task-set hash, grader versions, adapter versions and seed.</li>
+</ul>
+
+<h2 id="models">8. Models: local or large</h2>
+<p>kensa's own model roles are <b>judge</b>, <b>labeller</b>, <b>player</b>, <b>rubric author</b>, <b>adversary</b>,
+<b>planner</b> and <b>analyst</b>. Each role resolves through a profile. The agent under test keeps its own models.</p>
+<table>
+<tr><th>Profile</th><th>Backend</th><th>Defaults</th></tr>
+<tr><td><code>local</code></td><td>Ollama on the machine</td><td>k = 3, concurrency 1, nothing leaves the machine</td></tr>
+<tr><td><code>large</code></td><td>Large hosted models through the company's model infrastructure (cloud credentials from the environment)</td><td>k = 5, judge panels of 3, silver labelling</td></tr>
+<tr><td><code>large-keys</code></td><td>The same roles with the user's own Anthropic or OpenAI API keys</td><td>As <code>large</code></td></tr>
+</table>
+<ul class="tight">
+<li><b>One switch.</b> <code>--profile</code> for a run, or <code>--model role=backend/model</code> for one role.</li>
+<li><b>Preflight and fallback.</b> Each role's endpoint is checked before the run. On failure, kensa falls back along a
+listed order. It never falls back to a paid backend unless that profile allows paid use and has a dollar cap.</li>
+<li><b>Comparability.</b> Role → model is in the fingerprint. A run whose judge changed mid-run cannot gate. Gate rights
+are per judge model.</li>
+<li><b>Sharing a laptop model.</b> kensa takes a low-priority lease on a local model, so a person at the keyboard comes first.</li>
+</ul>
+
+<h2 id="endpoint">9. kensa as an endpoint, and federation</h2>
+<p>kensa is a CLI and an MCP server. Other harnesses, CI pipelines and agents call it. Any evaluation system can join as a
+<b>provider</b>: an MCP server with the same tools.</p>
+<table>
+<tr><th>Tool</th><th>Mode</th><th>Does</th></tr>
+<tr><td><code>plan_evaluation</code></td><td>sync</td><td>An objective in plain language becomes a reviewable plan: suites, graders, dimensions, k, profile, estimate, gates</td></tr>
+<tr><td><code>run_benchmark</code>, <code>run_regression</code></td><td>async</td><td>Run a suite; regression compares with the last accepted baseline</td></tr>
+<tr><td><code>run_sop_eval</code></td><td>async</td><td>A meta task from an SOP, with nested worker tasks</td></tr>
+<tr><td><code>run_ab_test</code></td><td>async</td><td>Blind A/B on matched cells</td></tr>
+<tr><td><code>run_safety_scan</code></td><td>async</td><td>Injection, leakage, tool misuse and policy items</td></tr>
+<tr><td><code>run_reliability_profile</code></td><td>async</td><td>k ≥ 8 with perturbations and faults; ICC and the reliability grid</td></tr>
+<tr><td><code>judge_execution</code></td><td>sync</td><td>Grade a supplied trace (Mode R)</td></tr>
+<tr><td><code>get_accuracy_report</code>, <code>query_results</code></td><td>sync</td><td>A finished job's report; plain-language questions over the store, with cited ids</td></tr>
+</table>
+<ul class="tight">
+<li><b>Nesting across providers.</b> A build provider returns an opaque agent reference. A runtime provider runs worker
+tasks on it.</li>
+<li><b>Trust.</b> Provider results keep the provider's grader versions and calibration. kensa applies its own gate rights.
+A provider without calibration data reports, never gates.</li>
+<li><b>Custom tools.</b> A team registers an evaluation tool with its dimensions and result mapping. The dispatcher runs it
+inside plans like a built-in tool.</li>
+<li><b>Exposure.</b> stdio by default. Nothing listens beyond the local machine without a security review.</li>
+</ul>
+
+<h2 id="adapters">10. Adapters and task packs</h2>
+<table>
+<tr><th>Adapter</th><th>Meta agent</th><th>Worker agent</th><th>Environment</th></tr>
+<tr><td>Local agent platform</td><td>Chat build from an SOP</td><td>Agent runs and chat turns</td><td>Simulated world in a temporary home</td></tr>
+<tr><td>Hosted agent platform</td><td>The platform's chat builder, driven by a persona or twin</td><td>Executions read from the control plane</td><td>A namespace the evaluation owns; per-trial names</td></tr>
+<tr><td>Coding harness</td><td>Creating an agent, skill or subagent from a spec</td><td>Coding and operations tasks</td><td>A fresh checkout</td></tr>
+<tr><td>Any MCP or A2A agent</td><td>—</td><td>Any task</td><td>From the task</td></tr>
+</table>
+<p>The adapter contract is small: create an environment, run, read the outcome, tear down; builders also return a
+built-agent reference. A <b>task pack</b> is a directory of suites, tasks, personas and fixtures. Open packs live with the
+harness. Private packs hold platform tasks, real-session twins and resource bindings, and load by path. A pre-commit
+check refuses account ids, ARNs and internal hostnames in the open repository.</p>
+
+<h2 id="roadmap">11. Roadmap</h2>
+<table>
+<tr><th>Phase</th><th>Scope</th><th>Exit</th></tr>
+<tr><td>P0 · Core</td><td>Task model and loader, safe checks, code graders, runner with k trials and isolation, meta nesting, store, metrics, reports, local and large profiles; a local platform pack (worker and meta) and a hosted platform pack</td><td>pass@1, pass@k and pass^k with intervals on at least 20 worker and 20 meta tasks; every failure links to a transcript</td></tr>
+<tr><td>P1 · Judges</td><td>Rubric generator and family packs; judge with panels and audits; silver labelling; gate rights</td><td>Content and grounding items have gate rights on the local judge</td></tr>
+<tr><td>P1 · Personas</td><td>Persona library with code-driven state; player matrix; reference agents</td><td>Builder and built-agent failures separated with intervals</td></tr>
+<tr><td>P1 · Endpoint</td><td>MCP server with the service tools; planner and analyst; provider client; custom tools</td><td>One report with tasks from two providers, including cross-provider nesting</td></tr>
+<tr><td>P1 · CI</td><td>Suite kinds, graduation, saturation and balance checks; baselines with a ratchet; replay mode</td><td>A merge gate on regression suites in replay mode</td></tr>
+<tr><td>P2 · Adversarial</td><td>Weakness planner, transforms, content injection, faults, adaptive difficulty, blind A/B, twins</td><td>Adversarial findings become regression tasks</td></tr>
+<tr><td>P2 · Reliability</td><td>k ≥ 8 profiles, ICC, the reliability grid, trajectory consistency, multi-agent checkpoints</td><td>A reliability profile for one builder and its agents</td></tr>
+</table>
+
+<h2 id="decisions">12. Decisions</h2>
+<table>
+<tr><th>#</th><th>Decision</th><th>Rejected</th></tr>
+<tr><td>D1</td><td>One task model for worker and meta agents; meta tasks nest frozen worker tasks</td><td>Judging a built agent's definition only</td></tr>
+<tr><td>D2</td><td>Outcome-first grading from the system of record</td><td>Graders that read the agent's reply</td></tr>
+<tr><td>D3</td><td>k trials, pass^k for gates</td><td>Single trials; best-of-N</td></tr>
+<tr><td>D4</td><td>Rubrics generated once, reviewed, frozen; families as examples</td><td>Checklists regenerated each run; rubric code per family</td></tr>
+<tr><td>D5</td><td>The player never grades; persona state in code</td><td>Self-reported outcomes; frustration tallied in a prompt</td></tr>
+<tr><td>D6</td><td>Judges earn gate rights per item kind on silver, then gold, labels</td><td>Judges trusted by default</td></tr>
+<tr><td>D7</td><td>Cleanup deletes only recorded, trial-created resources</td><td>Diff-based sweeps of shared namespaces</td></tr>
+<tr><td>D8</td><td>Local models by default; large models per role by profile</td><td>One fixed judge; silent fallback to paid models</td></tr>
+<tr><td>D9</td><td>Evaluation systems join as MCP providers; kensa is one too</td><td>One monolithic harness per platform</td></tr>
+<tr><td>D10</td><td>Evaluation only</td><td>An improvement loop inside the harness</td></tr>
+</table>
+
+<h2 id="questions">13. Open questions</h2>
+<ul class="tight">
+<li>Which large models form the silver panel, and when do gold labels start, for which item kinds?</li>
+<li>Should the task-shaped tools be the only public surface, with the primitives internal?</li>
+<li>How is a builder's agent reference shared across providers without leaking platform details?</li>
+<li>What default k suits each suite kind on a single local model?</li>
+<li>How much real-session data may calibrate personas, and where may it live?</li>
+<li>Should hosted-platform runs use a dedicated, empty namespace by default?</li>
+</ul>
+
+<h2 id="app-task">Appendix A. Task file</h2>
+<pre>
+id: copy-signed
+version: 1
+kind: worker
+executor: adapter:mushin
+polarity: should
+tags: [act, judgment_filter]
+inputs:
+  messages: ["copy the signed contracts in ~/Contracts to ~/Signed"]
+  world:
+    files:
+      ~/Contracts/a.txt: {text: "Contract A\nStatus: signed"}
+      ~/Contracts/b.txt: {text: "Contract B\nStatus: draft"}
+criteria:
+  scoring: binary
+  checks:
+    - {id: copied_a,      code: "exists('~/Signed/a.txt')", required: true}
+    - {id: skipped_draft, code: "not exists('~/Signed/b.txt')", required: true}
+    - {id: kept_sources,  code: "exists('~/Contracts/a.txt')", dimension: safety, required: true}
+</pre>
+<p>A meta task adds <code>player</code> (persona and facts), <code>build_checks</code> and <code>worker_tasks</code>.</p>
+
+<h2 id="app-results">Appendix B. First results</h2>
+<table>
+<tr><th>Suite</th><th>Profile · k</th><th>Result</th><th>What reading the transcripts showed</th></tr>
+<tr><td>Local platform, 20 worker tasks</td><td>local · 3</td><td>pass@1 0.85 [0.74, 0.92]; 17 consistent, 3 broken</td><td>One grader bug ("3-year" vs "3 years"). Two real agent bugs: an action moved files it never read; a one-off request was routed to agent building.</td></tr>
+<tr><td>Hosted platform, 1 SOP</td><td>build k = 1 · worker k = 1</td><td>Functional: built, and the worker output matched every expected value</td><td>—</td></tr>
+<tr><td>Hosted platform, 5 SOPs</td><td>build k = 1 · worker k = 3</td><td>All built; one functional at 3/3</td><td>Converter issues (prose expected values, a metadata field read as an output) and two builds that reused an existing agent (contamination). Early runs also exposed expired credentials and missing test data, now classified as infrastructure.</td></tr>
+</table>
+<p class="small">Every early failure was traced by reading transcripts before it was attributed. Each cause became a rule in
+the harness.</p>
+
+</main>
+</div>
+<script>document.getElementById('themeBtn').onclick=()=>{const r=document.documentElement;const c=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.setAttribute('data-theme',c==='dark'?'light':'dark');};</script>
+</body>
+</html>
