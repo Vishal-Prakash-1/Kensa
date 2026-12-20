@@ -1,9 +1,18 @@
 # Kensa
 
-Design specs for kensa, a standalone evaluation endpoint (CLI and MCP server) for AI agents.
+*検査, "inspection".*
 
-- `specs/requirements.md`: requirements and acceptance tests
-- `specs/architecture.md`: components and boundaries
-- `specs/design.md`: schemas, algorithms, interfaces
-- `specs/tasks.md`: delivery plan
-- `specs/eval_harness_design.html`: eval harness design
+Kensa is a local-first evaluation harness for AI agents. It runs isolated multi-trial tests, grades them with calibrated
+judges, and reports pass rates with confidence intervals and cost. It evaluates both worker agents and meta agents (agents
+that build agents) with one model, runs on local models or large hosted models by switching one profile, and works as a
+CLI or an MCP server that can federate results from other eval systems.
+
+## Specs
+
+| Doc | What it covers |
+|---|---|
+| [`specs/requirements.md`](specs/requirements.md) | Goals, non-goals, requirements with IDs, priorities and acceptance tests |
+| [`specs/architecture.md`](specs/architecture.md) | System context, components and boundaries |
+| [`specs/design.md`](specs/design.md) | Schemas, algorithms and interfaces |
+| [`specs/tasks.md`](specs/tasks.md) | Delivery plan and status |
+| [`specs/eval_harness_design.html`](specs/eval_harness_design.html) | Eval harness design (open in a browser) |
