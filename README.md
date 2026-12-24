@@ -15,4 +15,5 @@ CLI or an MCP server that can federate results from other eval systems.
 | [`specs/architecture.md`](specs/architecture.md) | System context, components and boundaries |
 | [`specs/design.md`](specs/design.md) | Schemas, algorithms and interfaces |
 | [`specs/tasks.md`](specs/tasks.md) | Delivery plan and status |
+| [`specs/product_research.md`](specs/product_research.md) | Market research, Porter analysis, design assessment and differentiation options |
 | [`specs/eval_harness_design.html`](specs/eval_harness_design.html) | Eval harness design (open in a browser) |
