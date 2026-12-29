@@ -120,13 +120,13 @@ Exit: one report with tasks from two providers, including a built agent from one
 
 ## Evidence layer · POC
 
-From `brd.md` Part C and `requirements.md` §21. These come before the remaining P1 and P2 work. Stage 0 needs no code
-(`product_research.md` §9.1).
+From `../business/brd.md` Part C and `requirements.md` §21. These come before the remaining P1 and P2 work.
+Stage 0 needs no code (`../business/product_research.md` §9.1).
 
 ### Stage 0 · Test the problem
 
-- [ ] E0.1 Experiment 1: 20 interviews with engineering leads at agent vendors, using the guide in `product_research.md`
-  §4.10. Done: notes for 20; pass bar 8 of 20.
+- [ ] E0.1 Experiment 1: 20 interviews with engineering leads at agent vendors, using the guide in
+  `../business/product_research.md` §4.10. Done: notes for 20; pass bar 8 of 20.
 - [ ] E0.2 Experiment 2: manual evidence reports for 5 teams from their existing results. Done: decisions or tests
   changed are recorded.
 

@@ -339,5 +339,5 @@ signature: {alg: ed25519, key_id: …, value: …}
 ```
 
 Fields follow the IETF signed-evaluation-receipt and agent-qualification-statement drafts where they overlap
-(`product_research.md` §3.8). A signature shows who signed the record, not that the result is true; the record links to
+(`../business/product_research.md` §3.8). A signature shows who signed the record, not that the result is true; the record links to
 the evidence so a reviewer can check it.

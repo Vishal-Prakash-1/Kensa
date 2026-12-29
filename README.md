@@ -11,12 +11,12 @@ CLI or an MCP server that can federate results from other eval systems.
 
 | Doc | What it covers |
 |---|---|
-| [`specs/requirements.md`](specs/requirements.md) | Goals, non-goals, requirements with IDs, priorities and acceptance tests |
-| [`specs/architecture.md`](specs/architecture.md) | System context, components and boundaries |
-| [`specs/design.md`](specs/design.md) | Schemas, algorithms and interfaces |
-| [`specs/tasks.md`](specs/tasks.md) | Delivery plan and status |
-| [`specs/product_research.md`](specs/product_research.md) | Market research, competitors, coverage, Porter analysis, design assessment and differentiation options |
-| [`specs/brd.md`](specs/brd.md) | Business requirements, market study summary and product requirement description |
-| [`specs/hld.md`](specs/hld.md) | High-level design of the evaluation service: context, components, flows, trust boundaries, deployment (draft) |
-| [`specs/pr_faq.md`](specs/pr_faq.md) | PR FAQ - Draft: working-backwards press release and FAQ |
-| [`specs/eval_harness_design.html`](specs/eval_harness_design.html) | Eval harness design (open in a browser) |
+| [`specs/technical/requirements.md`](specs/technical/requirements.md) | Goals, non-goals, requirements with IDs, priorities and acceptance tests |
+| [`specs/technical/architecture.md`](specs/technical/architecture.md) | System context, components and boundaries |
+| [`specs/technical/design.md`](specs/technical/design.md) | Schemas, algorithms and interfaces |
+| [`specs/technical/tasks.md`](specs/technical/tasks.md) | Delivery plan and status |
+| [`specs/business/product_research.md`](specs/business/product_research.md) | Market research, competitors, coverage, Porter analysis, design assessment and differentiation options |
+| [`specs/business/brd.md`](specs/business/brd.md) | Business requirements, market study summary and product requirement description |
+| [`specs/technical/hld.md`](specs/technical/hld.md) | High-level design of the evaluation service: context, components, flows, trust boundaries, deployment (draft) |
+| [`specs/business/pr_faq.md`](specs/business/pr_faq.md) | PR FAQ - Draft: working-backwards press release and FAQ |
+| [`specs/technical/eval_harness_design.html`](specs/technical/eval_harness_design.html) | Eval harness design (open in a browser) |

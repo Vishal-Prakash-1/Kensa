@@ -41,7 +41,7 @@ Non-goals:
 
 | ID | Pri | Requirement | Acceptance |
 |---|---|---|---|
-| TRIAL-01 | P0 | Run k trials per task (`k` per suite, overridable per run). Defaults: `local` k=3, `large` k=5. The report states what the chosen k can support: small k can show unreliability but cannot show high reliability (`product_research.md` §6.3). | Runner test: k trials recorded; report states the bound. |
+| TRIAL-01 | P0 | Run k trials per task (`k` per suite, overridable per run). Defaults: `local` k=3, `large` k=5. The report states what the chosen k can support: small k can show unreliability but cannot show high reliability (`../business/product_research.md` §6.3). | Runner test: k trials recorded; report states the bound. |
 | TRIAL-02 | P0 | Each trial starts in a fresh environment from the task's spec and is torn down after, success or failure. | Provider test: no leftover state after 10 trials; teardown runs on exception. |
 | TRIAL-03 | P0 | No trial reads another trial's data, the task's criteria or the reference outcome. The player has no file access. | Test: a player tool call to read task data is refused. |
 | TRIAL-04 | P0 | Hermetic configuration: adapters receive an explicit config; the user's personal config is never read. | Test with a poisoned home config: results unchanged. |
@@ -77,7 +77,7 @@ Non-goals:
 | JUDGE-01 | P1 | One judge implementation: one dimension (one rubric item) per call, strict JSON, an `unknown` option, a required evidence quote, no leniency instructions, truncation reported. Sampling settings are recorded; temperature 0 is used only where the provider accepts it (some reject any temperature setting), and repeat stability is measured instead. | Judge contract tests; a provider that rejects temperature still works. |
 | JUDGE-02 | P1 | Panels: n judges, abstain on split, report agreement. | Panel test. |
 | JUDGE-03 | P1 | Audit per judge version: retest stability, position flip (pairwise), verbosity padding, irrelevant-confident-filler. | Audit report with thresholds. |
-| JUDGE-04 | P1 | Calibration is of the pipeline: (generator, judge model, item kind). **Gating calibration uses human labels** on a held-out set of ≥ 200 items per kind, balanced. **Silver labels** (a panel of ≥ 3 large-model annotators from different model families, majority verdict, items without a majority excluded) are for triage and development only; panel agreement (Fleiss' κ) and each judge's κ against the panel are reported, with selective-prediction coverage. Model panels share errors (`product_research.md` §3.7, §6.4). | Calibration report from a human-labelled set; a silver-only report is marked advisory. |
+| JUDGE-04 | P1 | Calibration is of the pipeline: (generator, judge model, item kind). **Gating calibration uses human labels** on a held-out set of ≥ 200 items per kind, balanced. **Silver labels** (a panel of ≥ 3 large-model annotators from different model families, majority verdict, items without a majority excluded) are for triage and development only; panel agreement (Fleiss' κ) and each judge's κ against the panel are reported, with selective-prediction coverage. Model panels share errors (`../business/product_research.md` §3.7, §6.4). | Calibration report from a human-labelled set; a silver-only report is marked advisory. |
 | JUDGE-05 | P1 | Gate rights per (judge model, item kind): the **lower 95% bound of κ ≥ 0.6** against the held-out human labels, false-pass and false-fail rates within the suite's declared limits, audit passed, judge items ≤ 25% of a task's weight. Rights **expire** when the judge model or version, the judge prompt or the item kind changes, and are restored only by recalibration. Without rights, items are reported, not gated. | Gate test with and without rights; a changed judge fingerprint suspends rights. |
 | JUDGE-06 | P0 | The simulated user (player) never grades. | Code review rule + test: player output is never a grader input field. |
 
@@ -225,7 +225,7 @@ Non-goals:
 ## 21. Evidence layer
 
 A release decision that a reviewer can check. Schemas: `design.md` §13. Design: `hld.md`. Business requirements:
-`brd.md`. All are new IDs; the P0 behaviour already built is unchanged.
+`../business/brd.md`. All are new IDs; the P0 behaviour already built is unchanged.
 
 | ID | Pri | Requirement | Acceptance |
 |---|---|---|---|

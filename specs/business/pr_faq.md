@@ -1,6 +1,6 @@
 # kensa: PR FAQ - Draft
 
-BRD: `brd.md`. Research: `product_research.md`. HLD: `hld.md`.
+BRD: `brd.md`. Research: `product_research.md`. HLD: `../technical/hld.md`.
 
 Date: 2026-12-29. Status: **draft, approved in outline by the owner**. This is a working-backwards document: a press release written as if the product had
 launched, followed by the questions customers and the team would ask. Kensa is a specification. **Every customer, quote
@@ -62,11 +62,11 @@ test results into a release decision, ready, not ready or not enough evidence, w
 
 **Do I have to change my test harness?**
 No. Kensa imports results from Harbor first and from Inspect next. It can also run your agent live through the agent's
-own MCP endpoint (`hld.md` §6.1).
+own MCP endpoint (`../technical/hld.md` §6.1).
 
 **Does Kensa run or host my agent?**
 No. Your agent runs wherever you run it. Kensa sends it tasks through its MCP endpoint and reads the outcome from your
-test system through a read-only connection (`hld.md` §6.2).
+test system through a read-only connection (`../technical/hld.md` §6.2).
 
 **How is this different from Braintrust, LangSmith or Langfuse?**
 Those products trace, score and compare agents, and some show statistics. Kensa starts where they stop. It applies a
@@ -99,7 +99,7 @@ judges, only the item being graded is sent, after redaction (SEC-03, SEC-04). Ke
 **What is the evidence record?**
 A signed file containing the decision, the policy used, what was tested, the numbers, the integrity status and links to
 every trial. Anyone can check that it has not been altered. A signature proves who issued the record, not that the
-result is true; that is why the record links to the evidence (`design.md` §13).
+result is true; that is why the record links to the evidence (`../technical/design.md` §13).
 
 **What does it cost?**
 The open core is free. Price hypotheses, not yet tested: Team $300 to $800 a month; Enterprise $25,000 to $60,000 a year;
@@ -192,7 +192,7 @@ a trusted decision. No customer interviews have been run.
 **What happens first?**
 A proof of concept: the Harbor importer, statistics with tasks as the unit, the policy file and three-way decision,
 integrity flags with the hacked-trial rule, and the signed record. Alongside it, the problem is tested with 20
-interviews and 5 manual reports (`tasks.md`, Evidence layer · POC). Investor conversations wait for the POC.
+interviews and 5 manual reports (`../technical/tasks.md`, Evidence layer · POC). Investor conversations wait for the POC.
 
 ---
 

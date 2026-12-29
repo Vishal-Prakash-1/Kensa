@@ -1,6 +1,6 @@
 # kensa: business requirements
 
-Research: `product_research.md`. HLD: `hld.md`. Requirements: `requirements.md`. PR FAQ: `pr_faq.md`.
+Research: `product_research.md`. HLD: `../technical/hld.md`. Requirements: `../technical/requirements.md`. PR FAQ: `pr_faq.md`.
 
 Date: 2026-12-29. Status: **closed for now** (owner, 29 December 2026; revisit after Stage 0). This document records decisions. The
 evidence behind them lives in `product_research.md` and is linked by section, not repeated. Kensa is a specification:
@@ -120,10 +120,10 @@ Coding and terminal agents serve as the reference dataset for testing the Harbor
 | BR-02 | Kensa must work with the harness a team already uses, starting with Harbor and Inspect results | Teams will not switch harness; import is the wedge | O3 | §7.6, §3.8 |
 | BR-03 | Uncertainty must be computed with tasks as the sample unit, and Kensa must never claim more reliability than the evidence supports | Pooled intervals give false precision; small k cannot prove high reliability | Validity study (§7.4) | §6.3 |
 | BR-04 | Only judges with current, human-labelled calibration may affect a decision; their rights must expire when the judge model, prompt or item kind changes | Judges can be stable and wrong; models retire at short notice | UC3 runs end to end | §6.4, §8.3 |
-| BR-05 | Only expected outcomes verified by code or by a human may affect a decision; model-drafted references are advisory | Agreement between models measures consensus, not correctness | No `silver` item gates in any report | `hld.md` §3.3 |
+| BR-05 | Only expected outcomes verified by code or by a human may affect a decision; model-drafted references are advisory | Agreement between models measures consensus, not correctness | No `silver` item gates in any report | `../technical/hld.md` §3.3 |
 | BR-06 | Every decision must state its integrity status and apply a scoring policy for hacked trials declared before the run, using external detectors where available | Scoring policy can change a conclusion by 25x; detection already exists elsewhere | Experiment 6 | §6.5, §8.2 |
 | BR-07 | Every decision must produce a portable, signed record that a reviewer can check without Kensa's software, aligned with emerging standards | Evidence that cannot travel cannot shorten a review | O4 | §3.8, §4.8 |
-| BR-08 | Kensa must evaluate any agent live through the agent's own MCP endpoint, keep criteria away from the agent, and read the outcome from the task's environment, never from the agent's reply | Enterprises want their own evidence (UC5); SVC-04 already requires generic endpoints; outcome-first grading (D2) | UC5 runs end to end in Stage 2 | `hld.md` §6.1, §6.2 |
+| BR-08 | Kensa must evaluate any agent live through the agent's own MCP endpoint, keep criteria away from the agent, and read the outcome from the task's environment, never from the agent's reply | Enterprises want their own evidence (UC5); SVC-04 already requires generic endpoints; outcome-first grading (D2) | UC5 runs end to end in Stage 2 | `../technical/hld.md` §6.1, §6.2 |
 | BR-09 | Kensa must stay neutral: clean export, no lock-in, no stored customer model keys, and a local or self-hosted option | Consolidation has removed neutral vendors; security is a top blocker for 33% | Export round-trip; security review | §5.2, §5.5 |
 | BR-10 | Costs must be visible and capped: session limits sent to the agent and enforced by Kensa, cost recorded where the agent reports it, compute passed through at cost, pricing by protected agent or release stream | A long trial can cost over $1,000; per-trace pricing penalises evidence | Every report shows cost | §3.6, §7.3 |
 | BR-11 | The product must stay domain-neutral; the first go-to-market domain (customer-service and back-office agents, decided 29 Dec) sets only the reference tasks and design partners | The specification and the owner both require a generic service | Experiments 1 and 2 in the chosen domain(s) | `brd.md` §A3.1 |
@@ -141,12 +141,12 @@ Coding and terminal agents serve as the reference dataset for testing the Harbor
 Compute and model costs pass through at cost (`product_research.md` §7.3). **Deployment:** the POC and Stage 1 are local
 and self-hostable, as the specification requires. A hosted control plane with a customer-run data plane is the
 recommended Team tier from Stage 2, but it is an architecture change for the owner to approve then (`product_research.md`
-§7.7; `hld.md` §5). Go-to-market follows §7.4: a useful importer first, a published validity
+§7.7; `../technical/hld.md` §5). Go-to-market follows §7.4: a useful importer first, a published validity
 study, design partners recruited directly, and contributions upstream to Harbor and to the IETF evaluation drafts.
 
 ## A8. Diagrams
 
-The system context, components and flows are in `hld.md`. Value flow:
+The system context, components and flows are in `../technical/hld.md`. Value flow:
 
 ```mermaid
 flowchart LR
@@ -201,7 +201,7 @@ flowchart LR
 | BR-09 | all | PR-11 | SEC-01 to SEC-05 |
 | BR-10 | all | PR-12 | AGENT-03, MET-02 |
 | BR-11 | all | PR-03, PR-09 | — |
-| BR-12 | — | — | `tasks.md` stages |
+| BR-12 | — | — | `../technical/tasks.md` stages |
 
 ---
 

@@ -1,7 +1,7 @@
 # kensa: high-level design
 
-Requirements: `requirements.md`. Architecture: `architecture.md`. Design: `design.md`. Research: `product_research.md`.
-Business requirements: `brd.md`.
+Requirements: `requirements.md`. Architecture: `architecture.md`. Design: `design.md`.
+Research: `../business/product_research.md`. Business requirements: `../business/brd.md`.
 
 kensa as an evaluation service for AI agent systems: an evidence layer that turns trial results into a release decision.
 `architecture.md` describes the full harness; this document covers the evidence layer, the agent contract, live runs
@@ -172,7 +172,7 @@ code or by a human may gate** (KB-01, KB-02).
 |---|---|
 | A six-judge ensemble scored 79.5%, matching the best single judge (79.8%) to within 0.4 points, "confirming correlated" errors | [ACL 2026](https://aclanthology.org/2026.emnlp-main.659.pdf) |
 | Judges agree with human experts mainly on questions they can answer themselves | [No Free Labels](https://arxiv.org/html/2503.05061v2) |
-| A judge can repeat itself 98.1% of the time yet agree with state-based scoring only 56.2% of the time | `product_research.md` §3.2 |
+| A judge can repeat itself 98.1% of the time yet agree with state-based scoring only 56.2% of the time | `../business/product_research.md` §3.2 |
 | LLM-generated ground truth "isn't a substitute for use case SME involvement" | [AWS](https://aws.amazon.com/blogs/machine-learning/ground-truth-generation-and-review-best-practices-for-evaluating-generative-ai-question-answering-with-fmeval) |
 | Counterpoint: in one agent-memory benchmark, annotators agreed with 98.25% of LLM-generated answers | [arXiv 2601.10702](https://arxiv.org/pdf/2601.10702) |
 
@@ -248,7 +248,7 @@ sequenceDiagram
 | **Team, self-hosted** | Regulated or data-restricted teams | Shared store, baselines and calibration history inside the customer's network. Same engine |
 | **Hosted control plane** (later) | Most S1 and S2 customers | kensa hosts decisions, records, baselines and reviewer verification. Transcripts and test data stay in the customer's data plane. **Needs an owner decision, a change to the non-goal "a multi-tenant service in the first release", and a security review of SEC-01** |
 
-### 5.2 Recommendation (`product_research.md` §7.7)
+### 5.2 Recommendation (`../business/product_research.md` §7.7)
 
 Build the POC and Stage 1 as **local and self-hostable**, as specified. Design the store and the evidence record so that a
 **hosted control plane with a customer-run data plane** can be added in Stage 2. This is the split Braintrust offers
@@ -270,7 +270,7 @@ small because everything that decides a result happens outside the agent.
 | Live runs only | Forces teams to change harness; fails the "better than a script in 30 minutes" test (Experiment 3) |
 | A2A instead of MCP | Possible later; SVC-04 already allows both |
 | The agent reports its own outcome | Breaks CORE-05, GRADE-03 and decision D2; the main failure of the evaluation systems the spec started from |
-| kensa's own task format | Rejected in `product_research.md` §7.6; Harbor is the de facto format |
+| kensa's own task format | Rejected in `../business/product_research.md` §7.6; Harbor is the de facto format |
 
 *Risks:* an agent inside a proprietary platform may not expose MCP; import or a provider adapter (FED-01) covers it.
 ATIF v2 becomes Harbor's default on 1 April 2027, so the importer must read both versions.
@@ -320,11 +320,11 @@ current when an agent gains a tool ([The New Stack](https://thenewstack.io/raind
 2. Rubric items cover only what code cannot check. They carry at most 25% of a task's weight and are graded only by
    judges with gate rights (JUDGE-05).
 3. On long tasks, strict completion is the headline and checkpoints are diagnostics. Milestone credit inflated scores by
-   0.252 on average in one study (`product_research.md` §3.2).
+   0.252 on average in one study (`../business/product_research.md` §3.2).
 4. Command verifiers run test suites, for example `tests/test.sh` in Harbor tasks.
 
 *Risk:* policy-bound tasks need a policy written in a form code can check, and customers may resist writing one
-(`product_research.md` §3.7, pain point 6).
+(`../business/product_research.md` §3.7, pain point 6).
 
 ### 6.4 Corrections to the first design sketch
 
@@ -340,7 +340,7 @@ current when an agent gains a tool ([The New Stack](https://thenewstack.io/raind
 
 ## Sources
 
-Read on 29 December 2026 (UTC). Further evidence is in `product_research.md`.
+Read on 29 December 2026 (UTC). Further evidence is in `../business/product_research.md`.
 
 - **aclanthology.org:** [2026.emnlp-main.659.pdf](https://aclanthology.org/2026.emnlp-main.659.pdf)
 - **arxiv.org:** [html/2503.05061v2](https://arxiv.org/html/2503.05061v2), [pdf/2601.10702](https://arxiv.org/pdf/2601.10702)
