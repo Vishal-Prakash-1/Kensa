@@ -22,8 +22,8 @@ from it is copied into this repo.
 - [x] T0.7 Store (SQLite + transcript files) and metrics (MET-01..03): pass@1, unbiased pass@k, pass^k, Wilson intervals,
   cost/latency with None, honest denominators.
 - [x] T0.8 Reports (MET-04): JSON + Markdown + HTML; every failure links to its transcript.
-- [x] T0.8a Minimal meta nesting (META-01..03): a meta trial yields a built-agent ref; its frozen worker tasks run on it k times;
-  functional rate = built ∧ worker tasks pass^k; builder vs built-agent attribution.
+- [x] T0.8a Minimal meta nesting (P0 subset of META-01..03; the rest stays P1): a meta trial yields a built-agent ref; its
+  frozen worker tasks run on it k times; functional rate = built ∧ worker tasks pass^k; builder vs built-agent attribution.
 - [x] T0.11 Security and data (SEC-01..03): stdio only, gitignored store, pre-commit identifier check on open packs.
 
 ### Track A · Mushin (open pack, local)
@@ -117,6 +117,39 @@ Exit: one report with tasks from two providers, including a built agent from one
 
 - [ ] T2.6 Coding-agent adapter, meta and worker (ADAPT-04).
 - [ ] T2.7 Hosted-platform providers in private packs (ADAPT-05), using the conformance suite.
+
+## Evidence layer · POC
+
+From `brd.md` Part C and `requirements.md` §21. These come before the remaining P1 and P2 work. Stage 0 needs no code
+(`product_research.md` §9.1).
+
+### Stage 0 · Test the problem
+
+- [ ] E0.1 Experiment 1: 20 interviews with engineering leads at agent vendors, using the guide in `product_research.md`
+  §4.10. Done: notes for 20; pass bar 8 of 20.
+- [ ] E0.2 Experiment 2: manual evidence reports for 5 teams from their existing results. Done: decisions or tests
+  changed are recorded.
+
+### Stage 1 · POC
+
+- [ ] E1.1 Harbor importer, ATIF v1 and v2 (IMPORT-01). Done: fixture jobs import, with source versions kept.
+- [ ] E1.2 Extend T0.7 metrics with the "similar tasks" view and the display labels (MET-06, MET-07); existing
+  Wilson output unchanged. Done: the 17-of-20 fixture gives both views; 3/3 displays "all 3 passed".
+- [ ] E1.3 Policy file and three-way decision (DEC-01, DEC-02, SUITE-04 margin). Done: overlap → "not enough evidence".
+- [ ] E1.4 Integrity flags and the hacked-trial rule with a sensitivity view (INTEG-01, INTEG-02). Done: fixture flip
+  highlighted.
+- [ ] E1.5 Signed evidence record, export and offline verify (REC-01). Done: tampering fails.
+- [ ] E1.6 `store/` gitignored (SEC-03). Done: `.gitignore` contains `store/`.
+- [ ] E1.7 Experiment 3 (ten outside users, time to first report) and Experiment 8 (three reviewers). Done: results
+  recorded against the pass and kill bars.
+
+### Stage 2 · Pilots
+
+- [ ] E2.1 Inspect importer (IMPORT-02).
+- [ ] E2.2 Human-labelled calibration with gate-right expiry (JUDGE-04, JUDGE-05 as changed).
+- [ ] E2.3 Knowledge-base pipeline with provenance (KB-01, KB-02).
+- [ ] E2.4 Live agent contract `kensa.agent/v1`, `outcome_source`, state endpoints and session limits (AGENT-01 to
+  AGENT-03), with a simulated test CRM, billing and ticketing pack for the first domain.
 
 ## Open questions
 

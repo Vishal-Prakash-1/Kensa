@@ -1,3 +1,6 @@
 # Local-only notes (never commit)
 *.local.md
 .DS_Store
+
+# kensa store (transcripts and reports; SEC-03)
+store/

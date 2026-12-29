@@ -1,6 +1,7 @@
 # kensa: architecture
 
-Requirements: `requirements.md`. Detailed design: `design.md`. Tasks: `tasks.md`.
+Requirements: `requirements.md`. Detailed design: `design.md`. Tasks: `tasks.md`. High-level design of the evidence
+layer (agent contract, outcome sources, decision and evidence record): `hld.md`.
 
 ## 1. System context
 

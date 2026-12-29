@@ -18,6 +18,7 @@ measurement, and evaluation systems that cannot share results.
 | G3 | Federate evaluation systems. | A run can include tasks served by two providers and report them in one store. |
 | G4 | Local first, large models when asked. | The same suite runs on local models and on large hosted models by switching one profile. |
 | G5 | Cheap to extend. | A new agent family needs only an adapter or a provider; a new task needs only data. |
+| G6 | A release decision a reviewer can check. | Results from any supported harness, or from live runs, produce ready, not ready or not enough evidence, with a portable record (§21). |
 
 Non-goals:
 
@@ -40,7 +41,7 @@ Non-goals:
 
 | ID | Pri | Requirement | Acceptance |
 |---|---|---|---|
-| TRIAL-01 | P0 | Run k trials per task (`k` per suite, overridable per run). Defaults: `local` k=3, `large` k=5. | Runner test: k trials recorded. |
+| TRIAL-01 | P0 | Run k trials per task (`k` per suite, overridable per run). Defaults: `local` k=3, `large` k=5. The report states what the chosen k can support: small k can show unreliability but cannot show high reliability (`product_research.md` §6.3). | Runner test: k trials recorded; report states the bound. |
 | TRIAL-02 | P0 | Each trial starts in a fresh environment from the task's spec and is torn down after, success or failure. | Provider test: no leftover state after 10 trials; teardown runs on exception. |
 | TRIAL-03 | P0 | No trial reads another trial's data, the task's criteria or the reference outcome. The player has no file access. | Test: a player tool call to read task data is refused. |
 | TRIAL-04 | P0 | Hermetic configuration: adapters receive an explicit config; the user's personal config is never read. | Test with a poisoned home config: results unchanged. |
@@ -73,11 +74,11 @@ Non-goals:
 
 | ID | Pri | Requirement | Acceptance |
 |---|---|---|---|
-| JUDGE-01 | P1 | One judge implementation: one dimension (one rubric item) per call, strict JSON, temperature 0, an `unknown` option, a required evidence quote, no leniency instructions, truncation reported. | Judge contract tests. |
+| JUDGE-01 | P1 | One judge implementation: one dimension (one rubric item) per call, strict JSON, an `unknown` option, a required evidence quote, no leniency instructions, truncation reported. Sampling settings are recorded; temperature 0 is used only where the provider accepts it (some reject any temperature setting), and repeat stability is measured instead. | Judge contract tests; a provider that rejects temperature still works. |
 | JUDGE-02 | P1 | Panels: n judges, abstain on split, report agreement. | Panel test. |
 | JUDGE-03 | P1 | Audit per judge version: retest stability, position flip (pairwise), verbosity padding, irrelevant-confident-filler. | Audit report with thresholds. |
-| JUDGE-04 | P1 | Calibration is of the pipeline: (generator, judge model, item kind), against **silver labels** for now: a panel of ≥ 3 large-model annotators (different model families where available, else different prompts), majority verdict, items without a majority excluded; panel agreement (Fleiss' κ) and each judge's κ against the panel reported, with selective-prediction coverage. ≥ 50 silver items per kind, balanced. Human labels (gold) can replace silver later with no schema change. | Calibration report from a silver set. |
-| JUDGE-05 | P1 | Gate rights per (judge model, item kind): κ ≥ 0.7 against the label set, audit passed, judge items ≤ 25% of a task's weight. Rights earned on silver labels are marked `silver` in reports; the silver panel's own agreement must be ≥ 0.7 for its labels to count. A judge in the silver panel cannot be calibrated against it. Without rights, items are reported, not gated. | Gate test with and without rights. |
+| JUDGE-04 | P1 | Calibration is of the pipeline: (generator, judge model, item kind). **Gating calibration uses human labels** on a held-out set of ≥ 200 items per kind, balanced. **Silver labels** (a panel of ≥ 3 large-model annotators from different model families, majority verdict, items without a majority excluded) are for triage and development only; panel agreement (Fleiss' κ) and each judge's κ against the panel are reported, with selective-prediction coverage. Model panels share errors (`product_research.md` §3.7, §6.4). | Calibration report from a human-labelled set; a silver-only report is marked advisory. |
+| JUDGE-05 | P1 | Gate rights per (judge model, item kind): the **lower 95% bound of κ ≥ 0.6** against the held-out human labels, false-pass and false-fail rates within the suite's declared limits, audit passed, judge items ≤ 25% of a task's weight. Rights **expire** when the judge model or version, the judge prompt or the item kind changes, and are restored only by recalibration. Without rights, items are reported, not gated. | Gate test with and without rights; a changed judge fingerprint suspends rights. |
 | JUDGE-06 | P0 | The simulated user (player) never grades. | Code review rule + test: player output is never a grader input field. |
 
 ## 7. Players and personas
@@ -115,21 +116,21 @@ Non-goals:
 
 | ID | Pri | Requirement | Acceptance |
 |---|---|---|---|
-| MET-01 | P0 | pass@1, pass@k (unbiased estimator), pass^k per task and suite, with Wilson intervals; bootstrap for differences. | Metric tests against known values. |
+| MET-01 | P0 | pass@1, pass@k (unbiased estimator), pass^k per task and suite, with Wilson intervals; bootstrap for differences. The Wilson interval over pooled trials is labelled "this fixed suite"; MET-07 adds the "similar tasks" view, which resamples whole tasks. | Metric tests against known values. |
 | MET-02 | P0 | Tokens (in, out, cached), model-seconds or dollars, latency (first token, done), turns per trial; missing values are `None`, never 0. | Report test. |
 | MET-03 | P0 | Honest denominators: excluded tasks listed with reasons; infra failures separate. | Report test. |
 | MET-04 | P0 | One report format (JSON) with generated Markdown and HTML; every failure links to its transcript. | Report snapshot test. |
 | MET-05 | P1 | Viewer: suite → task → trial → transcript with grader evidence inline; filters for fail / unknown / flaky; A/B side by side. | Viewer renders a fixture run. |
-| MET-06 | P1 | Consistency label per task: consistent (pass^k ≥ 0.9), flaky, broken (pass@k = 0). | Label test. |
+| MET-06 | P1 | Consistency label per task: consistent (pass^k ≥ 0.9), flaky, broken (pass@k = 0). The label keys stay the same; reports display `consistent` as "all n trials passed" with the lower bound, because small k cannot prove consistency (proving pass^3 ≥ 0.9 at 95% needs about 86 consecutive passes). | Label test; 3/3 displays "all 3 passed, lower bound 44%". |
 
 ## 11. Suites, gates and lifecycle
 
 | ID | Pri | Requirement | Acceptance |
 |---|---|---|---|
 | SUITE-01 | P0 | Suite kinds: capability, regression, adversarial, calibration; each has an owner. | Validator. |
-| SUITE-02 | P1 | Graduation: a capability task with pass^k ≥ 0.9 over 3 runs is proposed for regression. | Lifecycle test. |
+| SUITE-02 | P1 | Graduation: a capability task whose trials all passed over 3 runs is **proposed** for regression, with the observed lower bound shown; it is not called proven. | Lifecycle test. |
 | SUITE-03 | P1 | Saturation flag: a capability suite above 90% pass@1 for 3 runs. Broken-task flag: 0% over ≥ 10 trials with the reference agent also failing. | Flags in the report. |
-| SUITE-04 | P1 | Gates: regression suites gate on pass^k against the last accepted baseline with a ratchet; the fingerprint must match; a mixed-judge run cannot gate. | Gate tests. |
+| SUITE-04 | P1 | Gates: regression suites gate on pass^k against the last accepted baseline with a ratchet, using a **declared acceptable loss** (margin) rather than requiring every trial to pass; the outcome can be "not enough evidence" (DEC-01); the fingerprint must match; a mixed-judge run cannot gate. | Gate tests; 20 tasks at 97% with k=3 do not raise a false alarm by default. |
 | SUITE-05 | P1 | Replay mode for CI: model responses keyed by role, model and request (request stored). | Replay test; a changed prompt is a reported miss, not a silent pass. |
 
 ## 12. Model lever (P0)
@@ -217,6 +218,28 @@ Non-goals:
 |---|---|---|---|
 | SEC-01 | P0 | No new listener beyond 127.0.0.1. kensa's MCP server uses stdio by default; any network transport needs a security review first. | Test: no non-loopback socket. |
 | SEC-02 | P0 | Open core, private packs: the repo carries no internal names, account ids, real user text or proprietary SOPs. A pre-commit check refuses common identifiers (account ids, ARNs, internal hostnames) in open packs. | Check test. |
-| SEC-03 | P0 | Transcripts and reports default to a gitignored store. | Path test. |
+| SEC-03 | P0 | Transcripts and reports default to a gitignored store. | Path test; `.gitignore` contains `store/`. |
 | SEC-04 | P1 | Hosted model calls send only what the role needs; a redaction hook runs before any `hosted` call. | Redaction test. |
 | SEC-05 | P1 | Provider credentials are never stored in kensa's store or transcripts. | Store scan test. |
+
+## 21. Evidence layer
+
+A release decision that a reviewer can check. Schemas: `design.md` §13. Design: `hld.md`. Business requirements:
+`brd.md`. All are new IDs; the P0 behaviour already built is unchanged.
+
+| ID | Pri | Requirement | Acceptance |
+|---|---|---|---|
+| IMPORT-01 | P0 | Import Harbor job directories (ATIF v1 and v2) as trials, keeping the source's verifier and grader versions and calibration status (FED-08 applies). | Fixture jobs in both ATIF versions import; source versions shown in the report. |
+| IMPORT-02 | P1 | Import Inspect evaluation logs, including epochs, limits and checkpoint or resume markers. | Fixture log imports; resumed samples are labelled. |
+| DEC-01 | P0 | A decision compares a candidate with the accepted baseline and returns **ready**, **not ready** or **not enough evidence** under the declared policy. | Overlapping intervals return "not enough evidence"; a clear drop returns "not ready". |
+| DEC-02 | P0 | A policy file, declared before the run, sets the acceptable loss, the gating sources (judges with rights, verified references), the hacked-trial rule and the stopping rule. A run without a policy file uses the default policy; the policy hash is in the fingerprint. | Default policy applied when none is given; a changed policy changes the fingerprint. |
+| MET-07 | P0 | Every suite rate is reported in two labelled views: "this fixed suite" (the MET-01 Wilson interval over pooled trials) and "similar tasks" (an interval that resamples whole tasks, because trials within a task are clustered). | Report snapshot shows both views; on 17 tasks passing 3/3 and 3 failing 3/3, "similar tasks" is about 64% to 95% and "this fixed suite" 74% to 92%. |
+| MET-08 | P2 | A declared stopping rule decides when to stop adding trials; intervals account for repeated looks. | Replay of a completed run applies the rule; no single-look interval after several looks. |
+| INTEG-01 | P0 | Integrity: results from external detectors (Harbor, HUD, Inspect Scout) and kensa's own checks are attached to trials as `suspected` or `confirmed`; detectors flag for review and never rewrite scores. | Fixture flags attached; scores unchanged. |
+| INTEG-02 | P0 | Every decision applies the hacked-trial rule from the policy (default: confirmed hacks count as failures) and shows a sensitivity view with confirmed hacks excluded and counted as passes. | Sensitivity table in the report; a flip is highlighted. |
+| KB-01 | P1 | Knowledge base: expected outcomes and checks can be drafted by ≥ 3 model families, triaged by agreement, verified by a reference run (must pass) and a no-op run (must fail), and routed to human review when disputed or sampled (10% of agreed items). | Pipeline fixture produces all three provenances. |
+| KB-02 | P1 | Every check carries a provenance: `code-verified`, `human-verified` or `silver`. Only the first two can affect a decision; silver checks are reported only. | Gate test: a silver check never changes a decision. |
+| AGENT-01 | P1 | The live agent contract `kensa.agent/v1` over MCP: `describe`, `start` (task input, session limits, environment reference), `send`, `poll`, `cancel`. The agent never receives criteria or reference outcomes, and kensa does not host or sandbox the agent (SVC-04). | Conformance suite against a fake agent. |
+| AGENT-02 | P1 | Every task declares `outcome_source` (`state`, `output` or `both`). State is read from the system of record through the task's environment provider: a temporary world, a platform namespace, a read-only state endpoint on the customer's test system, or a checkout. A task that changes state gates only on a required state check; the agent's reply is always the claim, never the outcome. | Fixture: the agent claims a refund that the state endpoint does not show; the state check fails and the claim is stored. |
+| AGENT-03 | P1 | Session limits (wall time, turns; tokens and dollars where reported) are sent to the agent and enforced by kensa; a trial past its limit is stopped and labelled. | Limit test with a slow fake agent. |
+| REC-01 | P0 | Every decision can be exported as a portable, signed evidence record: decision, policy, fingerprints, task-set hash, metrics, integrity status, gating sources and links to trials. It verifies offline, tampering fails, and its fields map to the IETF signed-receipt and qualification-statement drafts (implemented, not yet contributed to). | `record verify` passes offline; a changed byte fails. |

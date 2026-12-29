@@ -1,6 +1,13 @@
 # Kensa product research
 
-Date: 2026-12-23
+Date: 2026-12-23. Revised: 2026-12-29.
+
+**Revision of 29 December 2026.** Every link in §5 was re-opened and given a verdict (§5.9); four claims were softened.
+Added: competitor profiles, including entrants this report had missed (§3.7); a coverage check of the proposed wedge
+(§3.8); a bottom-up market model, demand signals, comparables and an interview guide (§4.5 to §4.10); separate Porter
+ratings for a general harness and a focused evidence layer (§5.8); a deployment comparison (§7.7); and Experiment 8
+(§9.2). The recommendation stands,
+on a narrower basis: run integrity on its own is no longer a gap (§3.8, §8.2).
 
 ## 1. Executive summary
 
@@ -18,9 +25,11 @@ Date: 2026-12-23
 
 **What the current design needs.** Its principles are sound, but it is not ready for multi-hour trials. It has no within-trial checkpointing, no cap on the tested agent's spending and no policy for hacked runs. Its default of three to five trials cannot support a claim that pass^k is at least 0.9. Kensa should use existing sandboxes and task formats and spend its effort on statistics, run integrity and judge validity.
 
-**Where it could stand out.** The best first product combines a release decision with an integrity check. Judge calibration that expires when models change is a likely next feature.
+**Where it could stand out.** The best first product combines a release decision with an integrity check. Judge calibration that expires when models change is a likely next feature. *Revised 29 December:* each piece now exists somewhere. Raindrop posts a pre-merge verdict, Foundry labels comparisons "Inconclusive", and HUD and Harbor detect reward hacking. Only the combination is uncovered: a decision across harnesses, bound to a declared policy, recorded in a form a reviewer can check (§3.8). No evidence format is adopted yet. Four IETF drafts from 2026 propose one, and Kensa should implement them rather than invent its own.
 
-**What the Porter analysis says.** Rivalry, buyer power and substitutes are high. Entry is easy for basic tools and moderately hard for trusted long-horizon evaluation. Supplier power is moderate. The general category is unattractive for a new small vendor. A narrow position is moderately attractive if Kensa complements the popular harnesses and earns trust that larger bundles do not.
+**What the Porter analysis says.** Rivalry, buyer power and substitutes are high. Entry is easy for basic tools and moderately hard for trusted long-horizon evaluation. Supplier power is moderate. The general category is unattractive for a new small vendor. A narrow position is moderately attractive if Kensa complements the popular harnesses and earns trust that larger bundles do not. *Revised 29 December:* the narrow position is moderate but under pressure. In 2026, Judgment Labs, Raindrop and Vals AI raised over $100M between them for agent evaluation. Harbor has moved into cheating detection (§5.8, §5.9).
+
+**What the market looks like.** Our bottom-up base case puts 2026 spending on agent release evidence at about $256M gross, or about $190M after spend locked into cloud bundles; the range is $34M to $1.2B (§4.6). To grow beyond a niche tool, Kensa must become the release-evidence record that buyers, auditors and insurers accept (§4.8).
 
 **Main reasons not to proceed:**
 
@@ -34,7 +43,7 @@ The first decision point should come before a large build: at least three teams 
 
 ## 2. Scope, method and evidence quality
 
-This report covers tools that test whether an agent completes long, multi-step work. It draws on five sets of research notes, the Kensa specification, and direct checks of the claims that matter most. Prices and leaderboards were read on 23 December 2026. Repository facts were read on 23 to 24 December (UTC).
+This report covers tools that test whether an agent completes long, multi-step work. It draws on five sets of research notes, the Kensa specification, and direct checks of the claims that matter most. Prices and leaderboards were read on 23 December 2026. Repository facts were read on 23 to 24 December (UTC). The revision added on 29 December re-opened every source in §5, profiled competitors and re-checked each coverage cell that supports a gap. Third-party figures from aggregators and review sites are named as such.
 
 - **Facts** carry a link. **Vendor claims** are named as such. **Inference** marks our own judgement, including all force ratings.
 - We read documentation and source. We ran no competing product, so quality and setup effort are untested.
@@ -101,6 +110,9 @@ It would be false to say that nobody does statistics. Microsoft Foundry compares
 | [Harbor Hub](https://hub.harborframework.com/pricing) | $0 plus usage; $50 credits/month | $200/month plus usage | Sandbox time; 8% on Harbor-billed inference |
 | [AWS AgentCore Evaluations](https://aws.amazon.com/bedrock/agentcore/pricing/) | None stated for evaluation runs | Usage only | $0.50 per 1,000 tasks; built-in judge tokens $0.20/$1.00 per million in/out |
 | [Coval (voice)](https://www.coval.ai/pricing) | Not checked | $100/month | $0.25 per simulated minute |
+| [LangSmith agent runs](https://docs.langchain.com/langsmith/pricing-faq) (29 Dec) | — | — | $0.005 per agent run; AWS Marketplace listing has a [$150,000 annual minimum](https://aws.amazon.com/marketplace/pp/prodview-vmzygmggk4gms) |
+| [HUD](https://docs.hud.ai/platform/introduction) (29 Dec) | Not stated | Credits | Fixed credit price per QA analysis |
+| AIUC-1 certification (29 Dec) | — | Not published | 4 to 8 weeks per certification (third-party, [Wipfli](https://www.wipfli.com/insights/articles/getting-to-know-aiuc-1-certification)) |
 
 Units differ, so the table cannot rank vendors by total cost. Prices are also moving down: on 1 December AWS cut built-in evaluator prices [10x and custom evaluator prices 3x](https://aws.amazon.com/about-aws/whats-new/2026/12/agentcore-agent-fleet-cost-visibility/).
 
@@ -129,6 +141,112 @@ The table compares the closest projects. "NF" means not found in the documentati
 - **Two-level variance is poorly measured.** A builder may build a good agent once and a bad one next time.
 - **Results do not travel.** [Every Eval Ever](https://github.com/evaleval/every_eval_ever/blob/HEAD/README.md) is a promising results schema, but it is pre-1.0 with a breaking change planned. OpenTelemetry's generative-AI conventions had a [first standalone release (v0.1.0) in November](https://github.com/open-telemetry/semantic-conventions-genai/releases), and the evaluation page is still marked ["Development"](https://github.com/open-telemetry/semantic-conventions-genai/blob/HEAD/docs/gen-ai/evaluation.md).
 
+### 3.7 Competitor profiles (added 29 December)
+
+Sources were read on 29 December 2026. Where public evidence of user pain is thin, the profile says so. A vendor documenting its own limit is evidence of the limit, not of how much users mind it.
+
+**Five changes to the picture.**
+
+1. **Integrity checking is less open than §8.2 assumed.** Harbor hosts [RewardHackBench](https://hub.harborframework.com/datasets/harbor/rewardhackbench/latest), 1,000 trials for detecting cheating on Terminal-Bench 2 runs. HUD sells QA agents that [flag reward hacking and grader mistakes](https://docs.hud.ai/platform/introduction).
+2. **Well-funded entrants target agent evaluation directly.**
+   - Judgment Labs raised [$32M](https://www.judgmentlabs.ai/blogs/announcing-32m-led-by-lightspeed) for evaluating "deep agents".
+   - Raindrop reached [$50M in total funding](https://thenextweb.com/news/raindrop-series-a-50m-crv-agent-failures-simulations) and launched pre-release Simulations.
+   - Vals AI raised [$40M at a reported $400M](https://techcrunch.com/2026/09/19/vals-backed-by-andreessen-horowitz-is-looking-to-become-the-gold-standard-for-ai-benchmarking/) for independent benchmarks.
+3. **Statistics are spreading.** Langfuse added a judge-calibration skill that reports [accuracy, F1, precision and recall](https://langfuse.com/blog/2026-05-31-langfuse-may-update). Showing an interval is no longer a differentiator. What the interval is computed over, and whether it decides anything, still is.
+4. **Consolidation is nearly complete.** Galileo [closed into Cisco on 22 May 2026](https://www.cisco.com/site/us/en/about/corporate-development/acquisitions/galileo/index.html) and is now Splunk Agent Observability. Braintrust is the largest remaining independent, at an [$800M post-money valuation](https://siliconangle.com/2026/02/17/braintrust-breaks-80m-series-b-funding-round-become-observability-layer-ai/).
+5. **Harbor is the default task substrate, and its owner is not named.** It has [8.5k stars, an Apache-2.0 licence and nine named sandbox providers](https://github.com/harbor-framework/harbor). The README names only "the creators of Terminal-Bench". The [website](https://harborframework.com) links to `laude-institute/harbor`, while the repository lives at `harbor-framework/harbor`.
+
+**Tier 1.**
+
+| Product | Owner and funding | Strengths | Pain points and limits | Relation to Kensa |
+|---|---|---|---|---|
+| **Harbor** | Owner not stated; Apache-2.0; Hub (alpha) [$0 or $200/month plus usage, inference at cost plus 8%](https://hub.harborframework.com/pricing) | De facto task format; nine sandbox providers; cheap hosting; cheating detection | No intervals in core; pass^k in one adapter (§3.5); unclear governance; ATIF v2 becomes default on 1 April 2027; 781 open pull requests on 29 Dec. No user complaints found on verifiers or resume | Complementor and largest feature threat |
+| **Inspect AI** | UK AI Security Institute; MIT | Within-trial checkpoints, with [selectable snapshot strategies since 0.3.292 (23 Nov 2026)](https://inspect.aisi.org.uk/CHANGELOG.html); clustered errors; [per-sample token, cost and working-time limits](https://inspect.aisi.org.uk/setting-limits.html) | Checkpoints do not restore processes or side effects; no MCP server; no release-gate workflow found. Little complaint evidence | Complementor; second importer |
+| **Braintrust** | $80M Series B, Iconiq, $800M post | Developer experience; Loop agent; Patterns and Debugger (preview); Harbor integration | Price step to $249/month and billing on data volume (third-party reviews: [autogpt.net](https://autogpt.net/ai-tool/braintrust-review/), [aitrendtool](https://aitrendtool.com/tools/braintrust)); 14-day free retention; [key-rotation incident](https://techcrunch.com/2026/05/06/ai-evaluation-startup-braintrust-confirms-breach-tells-every-customer-to-rotate-sensitive-keys/); preview features unpriced | Rival; import source |
+| **LangSmith** | LangChain, $3B valuation | Ecosystem reach; [trajectory evaluation](https://www.langchain.com/resources/agent-evals); Engine proposes fixes; Expedia reference | Own guidance names judge "bias and variance until calibrated"; dataset effort; [trace quota broke one project's evals](https://github.com/konica/agent-tutor/issues/347) (one anecdote); [unit pricing renamed and repriced](https://docs.langchain.com/langsmith/changelog.md) | Rival for LangChain users |
+| **Langfuse** | ClickHouse | Free self-hosting; judge calibration against human labels; CI experiments | No repetitions in the data model (§3.4); its handbook says ClickHouse joins ["rarely optimize the queries to their full potential"](https://langfuse.com/handbook/product-engineering/infrastructure/clickhouse.md) | Rival on calibration; import source |
+| **Arize** | Dynatrace, closed Oct 2026; [AX standalone, Phoenix open source](https://dynatrace.com/news/blog/dynatrace-completes-acquisition-of-arize) | Enterprise distribution; OpenInference | Integration "over time" with no dated roadmap ([TechTarget](https://www.techtarget.com/it-strategy/news/366648773/Dynatrace-acquires-Arize-for-AI-agent-development)) | Rival in enterprises |
+| **AWS AgentCore Evaluations** | GA 31 Mar 2026, nine regions | Near-cost price; native to many agents; CI regression testing | [1,000 evaluation configurations per region by default](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/evaluations.html); AWS-bound; [no Gartner reviews yet](https://www.gartner.com/reviews/product/amazon-bedrock-agentcore-evaluations) | Substitute |
+| **Microsoft Foundry** | Microsoft | [t-test comparisons; "Inconclusive" when too few examples or p ≥ 0.05; baseline runs](https://learn.microsoft.com/en-us/azure/foundry/how-to/evaluate-results); PyRIT red teaming | Comparison view is not saved; pairing method not stated; Azure-bound | Substitute; closest to a statistical gate |
+| **HUD** | Funding not found | QA agents cite trace steps; isolated grader | Aimed at training-data teams; no complaint evidence | Closest rival on integrity |
+| **Promptfoo** | OpenAI (announced; no closing notice found) | [350k developers have used it, 130k monthly](https://www.promptfoo.dev/blog/promptfoo-joining-openai/); red teaming | No pass@k found; owned by a model vendor | Free substitute; weak neutrality |
+| **Judgment Labs** (new) | $32M seed and Series A (Lightspeed, Greenoaks), May 2026; about $175M valuation per [one anonymous source](https://feature.theinformation.com/newsletters/ai-agenda/lightspeed-backed-agent-evaluation-startups-back-back-rounds) | Long traces, tool use and memory for deep agents ([JustAI](https://justainews.com/ai-compliance/ai-development/judgment-labs-raises-32m-to-build-the-improvement-layer-for-ai-agents/)); judge alignment; forward-deployed engineers | None public; services-heavy model (*inference*) | Direct rival for long-horizon teams |
+| **Raindrop** (new) | CRV-led Series A, $50M in total, Sep 2026 | Production anomaly detection; **Simulations** replays production traces per pull request and [posts a verdict before merge](https://thenewstack.io/raindrop-simulations-ai-agents/); customers Vercel, Framer, Clay | Pass/fail criteria not published; single platform | **Closest rival on the release decision** |
+
+**Tier 2.**
+
+| Product | Note | Relation |
+|---|---|---|
+| Google Gemini Enterprise Agent Platform | [Evaluation GA 31 Jul 2026](https://developers.googleblog.com/en/agent-and-model-evaluations-in-gemini-enterprise-agent-platform-are-now-ga/): case generation, user and environment simulators, failure clustering, per-case rubrics | Substitute |
+| Splunk Agent Observability (Galileo) | [Evaluate, observe and guardrail agents](https://www.splunk.com/en_us/about-splunk/acquisitions/galileo.html) inside Splunk | Rival in enterprises |
+| Patronus AI | [$50M Series B led by Greenfield Partners](https://patronus.ai/blog/announcing-our-50m-series-b), Jun 2026; Percival trace debugger; generated environments | Rival |
+| Coval | [$28M Series A led by Norwest](https://thenextweb.com/news/coval-28m-series-a-voice-ai-testing); voice and chat simulation; ranked behind Evalion on simulation quality [in one study](https://arxiv.org/pdf/2511.04133v2) | Owns voice; avoid |
+| Vals AI | Private benchmarks; Vals Index 2.0; Vals Smith; revenue up 8x on 2025 (vendor claim) | Closest on "independent evidence" |
+| AIUC | AIUC-1 certified vendors reported to include ElevenLabs, Intercom Fin, UiPath, Cursor, Harvey and Sierra ([Zeltser](https://zeltser.com/aiuc-1-cert)); a joint engagement with the AICPA pairing SOC 2 with AIUC-1 is due in early 2027 ([Wipfli](https://www.wipfli.com/insights/articles/getting-to-know-aiuc-1-certification)); criticised for writing the standard, accrediting auditors and selling insurance | **Partner or channel** |
+| Confident AI (DeepEval) | YC; $2.2M seed (2025, [CB Insights](https://cbinsights.com/company/confident-ai)) | Rival |
+| Maxim AI, Scorecard, Laminar | [Maxim](https://www.getmaxim.ai/product/agent-simulation-evaluation) $3M seed in 2024, a $16M Series A unconfirmed; [Scorecard](https://ai.engineer/orgs/scorecard) $3.75M seed; Laminar $3M seed (aggregator) | Rivals |
+| Galtea, Asymptote Labs, Nebuly, Tuner, Bay | Listed only by [aggregators](https://aifunding.me/ai-agent-funding) | Watch list |
+| MLflow, NeMo Gym, Datadog, W&B Weave, Comet Opik | As in §3.4 and §3.5 | Unchanged |
+
+**Pain points Kensa could address, ranked** by how many independent sources raise the theme and how directly it bears on a release decision:
+
+1. **Single runs mislead; repeats are not first-class.** Variance persists at temperature 0, with gaps of [up to 24.9 points between best and worst runs](https://arxiv.org/html/2602.07150v2). Langfuse's data model assumes no repetitions.
+2. **Judges are not trusted.** In one study, a [six-judge ensemble matched the best single judge to within 0.4 points](https://aclanthology.org/2026.emnlp-main.659.pdf) because the judges' errors were correlated.
+3. **Grader and run integrity.** Agents game verifiers by [deleting failing tests or monkey-patching](https://arxiv.org/html/2606.08960).
+4. **Cost at volume.** Billing on data volume draws complaints; one long trial can exceed $1,000 (§3.6).
+5. **Lock-in and neutrality after acquisitions.**
+6. **Effort to build datasets and rubrics.**
+7. **Security of model keys.**
+
+### 3.8 Coverage of the wedge (added 29 December)
+
+Cells: **Y** documented · **P** partial · **N** documented absence · **NF** not found in what we read · **—** not checked.
+
+| Capability | Harbor | Inspect | Langfuse | AWS | Foundry | MLflow | HUD | Raindrop | Judgment | Kensa (planned) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Task-clustered intervals | NF | **Y** | NF | NF | NF | NF | NF | NF | NF | Add (§6.3) |
+| Significance test between versions | NF | P | NF | Y (live A/B) | **Y** | Y | NF | P | — | P1 |
+| Release verdict on a change | NF | NF | P | P | P | P | NF | **Y** | NF | Wedge |
+| "Not enough evidence" as an outcome | NF | NF | NF | NF | **Y** | NF | NF | NF | NF | Wedge |
+| Judge calibration against human labels | NF | P | **Y** | NF | NF | **Y** | NF | NF | **Y** | P1 |
+| Calibration that expires on a model change | NF | NF | NF | NF | NF | NF | NF | NF | NF | Add |
+| Reward-hack or grader-flaw detection | **Y** | P | NF | NF | NF | NF | **Y** | P | — | Use detectors |
+| Hack-scoring policy declared before the run | NF | NF | NF | NF | NF | NF | NF | NF | NF | Add (§6.5) |
+| Import from other harnesses | N | P | P | P | NF | P | NF | NF | NF | Stage 1 |
+| Builder versus built agent | NF | NF | NF | NF | NF | NF | NF | NF | NF | Experiment |
+| Agent cost caps | NF | **Y** | — | — | — | — | — | — | — | Import Inspect's; add |
+| Portable, signed evidence record | NF | P | NF | NF | NF | NF | P | NF | NF | Wedge |
+
+Sources: the profiles in §3.7. Small open-source tools also gate CI on the [lower bound of a pass-rate interval](https://pypi.org/project/cigate/), and NeMo Evaluator has a [quality-gate tutorial](https://docs.nvidia.com/nemo/evaluator/tutorials/quality-gate.md). A basic statistical gate is now a commodity.
+
+**Workflow coverage.**
+
+| Design tests | Run trials | Grade | Calibrate judges | Check integrity | Decide | Document | Re-certify |
+|---|---|---|---|---|---|---|---|
+| Crowded | Commodity | Crowded | Covered by four or more | Emerging (HUD, Harbor) | Thin (Raindrop, Foundry, small OSS) | **Open** | AIUC-1 |
+
+The value is commoditising on the left and forming on the right. *Inference:* the defensible ground is **decide → document → assure**, where neutrality matters and no one owns the format.
+
+**The evidence-format race.** No format is adopted. Four individual IETF Internet-Drafts from 2026 propose parts of one:
+
+- [signed evaluation receipts](https://datatracker.ietf.org/doc/html/draft-gruszka-signed-evaluation-receipts-04), which notes that a signature shows who signed, not that the result is true;
+- [agent qualification statements](https://datatracker.ietf.org/doc/draft-schrock-agent-qualification-statements/), which bind evidence to a relying party's policy;
+- [evaluation claim preservation](https://www.ietf.org/ietf-ftp/internet-drafts/draft-abak-ai-evaluation-claim-preservation-01.html), which warns that converting a record "can retain a score while losing whether the measurement ran";
+- [agent execution evidence](https://www.ietf.org/archive/id/draft-thaha-scitt-agent-execution-evidence-01.html), a SCITT profile.
+
+Every Eval Ever is still before 1.0 (§3.6). *Inference:* the qualification statement is Kensa's release decision expressed as a standard. Kensa should be a reference implementation of these drafts and contribute to them.
+
+**Gaps ranked by durability.**
+
+1. A release decision across harnesses, bound to a declared policy, with a portable record. **Medium-high** durability if reviewers accept the format first.
+2. A scoring policy for integrity inside the decision. **Medium.**
+3. Judge calibration with gate rights that expire. **Low to medium** on its own.
+4. Builder versus built-agent reliability. **Medium**, but no buyer has been found.
+5. Stopping rules. **Low.**
+6. Task-clustered pass^k uncertainty. **Low:** it is a feature.
+
+**Segments.** Agent vendors (S1) and enterprise teams (S2) are only partly served: nothing turns their results into a decision they can show to someone else. Assurers (§4.3) have no neutral evidence tool designed for reviewers.
+
 ## 4. Market and demand
 
 ### 4.1 Size estimates are weak
@@ -143,13 +261,13 @@ No estimate specific to long-horizon agent evaluation was found. Syndicated esti
 
 The scopes differ, the methods are largely undisclosed, and one publisher says some segment tables are illustrative. They should not support a revenue plan.
 
-Transactions are better evidence of strategic value. Dynatrace agreed to pay [$915 million for Arize](https://www.dynatrace.com/news/press-release/dynatrace-to-acquire-arize/) and announced [completion on 1 October](https://www.dynatrace.com/news/blog/dynatrace-completes-acquisition-of-arize/). LangChain announced a [$300 million round at a $3 billion valuation](https://www.langchain.com/blog/series-c) on 13 November. Neither disclosed evaluation revenue in the pages we read.
+Transactions are better evidence of strategic value. Dynatrace agreed to acquire Arize for [$915 million, about $815 million in cash plus replacement equity awards](https://www.dynatrace.com/news/press-release/dynatrace-to-acquire-arize/), and announced [completion on 1 October](https://www.dynatrace.com/news/blog/dynatrace-completes-acquisition-of-arize/). LangChain announced a [$300 million round at a $3 billion valuation](https://www.langchain.com/blog/series-c) on 13 November. Neither disclosed evaluation revenue in the pages we read.
 
-**A bottom-up check is more useful than a market forecast.** At a hypothetical average of $6,000 a year, 100 customers bring in $0.6 million. At $30,000, the same number brings in $3 million. Inference: self-serve pricing alone supports a small business unless adoption is very broad, so evidence for higher-value contracts must come early.
+**A bottom-up check is more useful than a market forecast.** At a hypothetical average of $6,000 a year, 100 customers bring in $0.6 million. At $30,000, the same number brings in $3 million. Inference: self-serve pricing alone supports a small business unless adoption is very broad, so evidence for higher-value contracts must come early. The full bottom-up model is in §4.6.
 
 ### 4.2 Teams run evaluations but do not trust them much
 
-LangChain's survey of 1,106 respondents, fielded in November and December 2026, found that [87% of teams run evaluations, but only 12% are very confident they would quickly detect a quality regression in production](https://www.langchain.com/state-of-agent-engineering). A smaller survey of 228 testing-community members found that [37% of agent builders had no systematic evaluation, 15% gate continuous integration on it, and evaluation tooling took 4% of AI testing budget](https://www.testmuai.com/research/state-of-ai-in-quality-engineering/).
+LangChain's survey of 1,106 respondents, fielded in November and December 2026, found that [87% of teams run evaluations, but only 12% are very confident they would quickly detect a quality regression in production](https://www.langchain.com/state-of-agent-engineering). A smaller survey of 228 testing-community members found that [37% of agent builders had no systematic evaluation, 15% gate continuous integration on it, and only 4% said evaluation and observability tooling takes most of their AI testing budget](https://www.testmuai.com/research/state-of-ai-in-quality-engineering/).
 
 Both surveys come from vendors, and their samples are not comparable. Together they suggest a confidence and workflow problem. They do not show that buyers want to pay a new vendor to fix it. Practitioner complaints cover [setup effort, price at volume and tools that product teams cannot use](https://news.ycombinator.com/item?id=44194187), but this evidence is anecdotal.
 
@@ -161,12 +279,110 @@ Both surveys come from vendors, and their samples are not comparable. Together t
 | Regulated enterprise teams | Documented testing, data control | Supervisory pull; long sales cycles likely | Later, unless a design partner appears |
 | Agent-builder platforms | Check generated agents | [Microsoft](https://techcommunity.microsoft.com/blog/copilot-studio-blog/agent-evaluation-in-microsoft-copilot-studio-is-now-generally-available/4507392), [Sierra](https://sierra.ai/blog/simulations-the-secret-behind-every-great-agent), [Replit](https://frontier.replit.com/evaluating-and-improving-agent-at-scale/) and [ServiceNow](https://www.servicenow.com/docs/r/SRy58xeijUUqttfwLgfrHQ/PeDgPNRSbQ2ZGIIOAdiblw) offer or built their own | Real need, unproven purchase |
 | AI labs | Environments and hard tasks | Interview-based prices of [$200 to $2,000 per task](https://epoch.ai/gradient-updates/state-of-rl-envs) | Different business; not first |
+| Assurers (added 29 Dec) | Repeatable evidence to certify against | AIUC-1 certifications; SOC 2 pairing due in early 2027 (§3.7) | **Channel**, not customer |
 
 ### 4.4 Regulation helps later and unevenly
 
 The EU has moved its high-risk obligations. They now apply from [2 December 2027 for Annex III systems and 2 August 2028 for Annex I systems](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng). That removes a 2026 deadline from any sales argument.
 
 Nearer signals are softer. FINRA's 2027 oversight report describes testing against known answers and documenting results and reasons to proceed, but it [does not create new AI-specific rules](https://www.debevoise.com/insights/publications/2026/12/finras-2027-ai-guidance-key-takeaways-on-ai-test). US bank model-risk guidance [excludes generative and agentic AI](https://occ.gov/news-issuances/bulletins/2026/bulletin-2026-13.html) for now. NIST's [agent standards work](https://www.nist.gov/caisi/ai-agent-standards-initiative) is voluntary. Private certification may matter sooner: AIUC tests about 5,000 risk and attack combinations and [recertifies quarterly](https://siliconangle.com/2026/09/15/ai-agent-certification-startup-aiuc-raises-40m-to-begin-auditing-frontier-models/). We found no evidence that auditors or insurers accept a third-party tool's evaluation report.
+
+Public buyers are starting to ask. Texas DIR published [AI vendor questions in December 2026](https://dir.texas.gov/sites/default/files/2026-12/AI%20Vendor%20Questions.pdf). A third-party claim of an ["August 2, 2026 enforcement deadline"](https://dev.to/t49qnsx7qtkpanks/what-enterprise-ai-procurement-teams-are-actually-asking-for-in-2026-and-how-to-not-fail-the-rfp-2pd6) conflicts with the amended EU regulation above and is not used.
+
+### 4.5 Demand signals (added 29 December)
+
+| Signal | Evidence | Reading |
+|---|---|---|
+| Evaluation is common; trust is not | 87% run evals, up from 71%; 12% are very confident of catching a regression; 70% use model judges. Survey of 1,106, run 3 Nov to 7 Dec 2026 ([LangChain](https://www.langchain.com/state-of-agent-engineering)) | Strongest signal; vendor survey |
+| Agents are in production | 71% of 513 US leaders report agents in production in 2026, up from 40% (vendor survey, [Zapier](https://zapier.com/blog/ai-agents-survey/)) | Loose definitions; the direction is clear |
+| Agent projects are at risk | Gartner expects up to [40% of enterprise apps to have task-specific agents by end-2026](https://www.gartner.com/en/newsroom/press-releases/2025-08-26-gartner-predicts-40-percent-of-enterprise-apps-will-feature-task-specific-ai-agents-by-2026-up-from-less-than-5-percent-in-2025), and [over 40% of agentic projects to be cancelled by end-2027](https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027) | Both point to the need for proof before go-live |
+| New agent companies keep forming | 74 of 239 companies in YC's Fall 2026 batch pitch an agent (third-party count, [FourWeekMBA](https://fourweekmba.com/ai-nearly-1-in-3-new-yc-startups-pitch-an-ai-agent-up-from-17/)); 145 agent rounds worth $9.6B from 1 Jul to 3 Dec 2026 (one tracker, [aifunding.me](https://aifunding.me/ai-agent-funding)) | S1 is growing fast |
+| Evaluation is becoming a job | AI-evaluation postings grew about 24x in a year from a small base (one tracker, [FourWeekMBA](https://fourweekmba.com/new-ai-jobs/)); Scale AI and OpenAI advertise evals roles ([Accel jobs](https://jobs.accel.com/companies/scale-ai/jobs/72061344-evals-engineer-applied-ai)) | Budget follows headcount |
+| Buyers ask for evidence | Texas DIR questions (§4.4); procurement "needs ongoing testing, decision logging, and evidence of mitigation" ([SC World](https://www.scworld.com/perspective/why-traditional-procurement-breaks-down-for-ai-risk-and-governance)) | Pull exists; no standard format |
+
+**What the data cannot show.** Every survey above is from a vendor. None asks whether teams would pay a separate vendor for release evidence. The funding trackers disagree by up to 3x.
+
+### 4.6 Bottom-up sizing model (added 29 December)
+
+Every input is an *assumption* unless it is linked.
+
+| Input | Low | Base | High | Basis |
+|---|---|---|---|---|
+| S1 agent vendors with a product in market (global) | 1,000 | 2,500 | 6,000 | About 300 to 350 funded agent rounds a year over three cohorts, plus about 200 YC agent companies a year (§4.5), less failures |
+| Share of S1 running repeatable suites | 30% | 45% | 60% | 87% run evals; 15% gate CI (§4.2) |
+| S2: Forbes Global 2000 as a proxy | 2,000 | 2,000 | 2,000 | A fixed list |
+| Share of S2 with production agents needing sign-off | 30% | 50% | 70% | 71% in production per one vendor survey (§4.5), discounted |
+| Agent teams per S2 company | 2 | 4 | 8 | — |
+| Mid-size enterprises (1,000 to 10,000 staff) with agent teams | 1,000 | 3,000 | 8,000 | — |
+| S1 annual contract value | $4,000 | $10,000 | $25,000 | §7.3; Braintrust Pro is $2,988 a year |
+| S2 annual contract value per agent team | $15,000 | $35,000 | $60,000 | §7.3; LangSmith's AWS listing has a $150,000 minimum for its whole platform |
+
+```
+S1 spend = vendors × share running suites × ACV
+S2 spend = (G2000 × share × teams per company + mid-size companies) × ACV per team
+TAM      = S1 spend + S2 spend
+```
+
+| Case | S1 spend | S2 spend | TAM 2026 |
+|---|---|---|---|
+| Low | 1,000 × 30% × $4k = $1.2M | (2,000 × 30% × 2 + 1,000) × $15k = $33M | **$34M** |
+| Base | 2,500 × 45% × $10k = $11M | (2,000 × 50% × 4 + 3,000) × $35k = $245M | **$256M** |
+| High | 6,000 × 60% × $25k = $90M | (2,000 × 70% × 8 + 8,000) × $60k = $1,152M | **$1,242M** |
+
+The base case sits between the syndicated estimates in §4.1, which were not used as inputs. Removing the roughly 25% of S2 spend we judge locked into cloud bundles gives **about $190M**. **SAM**, meaning English-speaking markets, teams already using Harbor, Inspect or their own suites, and not tied to one cloud, is about 30% of base TAM: **$60M to $80M**. **SOM** over three years is 60 to 150 customers at $15,000 to $25,000, or **$1M to $4M ARR**. That is a seed-stage business on its own.
+
+### 4.7 Comparables and multiples (added 29 December)
+
+| Company | Event | Figure | Source quality |
+|---|---|---|---|
+| Arize | Acquired by Dynatrace | $915M; ARR about $25M, so about 37x | ARR from one aggregator ([PrimitivesAI](https://primitivesai.substack.com/p/the-ai-agent-infrastructure-stack)) |
+| Braintrust | Series B, Feb 2026 | $800M post; revenue grew "more than 15 times" (vendor claim); ARR estimates range from $4M to $36M | Conflicting ([enterprisedna](https://enterprisedna.co/resources/ai-map/company/braintrust/)) |
+| LangChain | Series C, Nov 2026 | $3B; earlier ARR $12M to $16M (third-party, [arr.club](https://www.arr.club/langchain)) | Mixed |
+| Vals AI | Series A, Aug 2026 | $40M at $400M; revenue up 8x on 2025 (vendor claim) | Valuation reported widely |
+| Judgment Labs | Seed and Series A, May 2026 | $32M; valuation about $175M | One anonymous source |
+
+*Inference:* investors pay 30x to 100x revenue for evaluation and observability, which makes this a strategic-asset market. The most visible exit today is acquisition by an observability, security or cloud company.
+
+### 4.8 What must be true for Kensa to lead a large category (added 29 December)
+
+This is a forecast, not a finding.
+
+| # | Condition | Leading indicator |
+|---|---|---|
+| 1 | Agents in production keep multiplying, several per company | Gartner's tracking of the share of apps with agents |
+| 2 | Buyers, auditors or insurers require repeatable release evidence | AIUC-1 or SOC 2 referencing evidence formats; evidence clauses in RFPs |
+| 3 | Kensa's record becomes the accepted format across harnesses | Two assurers or enterprise buyers accept it (Experiment 8) |
+| 4 | Neutrality is valued after consolidation | Buyers cite independence as a reason to buy (Experiment 1) |
+| 5 | Evidence data compounds: calibration sets, failure libraries, baselines | Counts per customer grow |
+
+*Illustrative scenario:* 30,000 agent teams worldwide needing release evidence by 2030 at $60,000 a year makes a $1.8B category. A leader with 25% share at 8x to 10x revenue would be worth $3.6B to $4.5B. Every input is an assumption.
+
+### 4.9 Domain inputs for the first market (added 29 December)
+
+Scores run from 1 (weak) to 3 (strong). Lower competition scores higher.
+
+| Domain | Pain and spend | Checkable by code | Competition | Fit with Harbor | Note |
+|---|---|---|---|---|---|
+| Coding and terminal agents | 3 | 3 | 1 | 3 | The largest category for technical teams ([Anthropic report](https://resources.anthropic.com/hubfs/The%202026%20State%20of%20AI%20Agents%20Report.pdf)); crowded |
+| Customer-service chat agents that take actions | 3 | 2 | 2 | 2 | The most-adopted function, at 49% in one survey ([Atlan](https://atlan.com/know/ai-agent/how-enterprises-use-ai-agents.md)) |
+| Finance and back-office workflows | 3 | 3 | 3 | 2 | Finance use rose from 24% to 41% (vendor survey, [CFO Dive](https://www.cfodive.com/news/finance-teams-ramp-agentic-ai-adoption-zapier-survey/874855/)) |
+| Computer-use agents | 2 | 2 | 2 | 2 | 20.6% strict success on OSWorld 2.0 (§3.1) |
+| Voice agents | 2 | 1 | 1 | 1 | Coval, Cekura, Evalion and Tuner; avoid |
+
+### 4.10 Customer-discovery guide for Experiment 1 (added 29 December)
+
+**Recruit** 20 engineering leads in S1 and 5 in S2. Find them through Harbor and Inspect contributors, YC agent companies, AIUC-1-certified vendors, and published case studies. Ask about past events, never about Kensa.
+
+1. Tell me about the last time you changed the model or a prompt in production. What did you check first?
+2. How many trials did you run per task, and who chose that number?
+3. Has a release passed your tests and then failed in use? What did it cost?
+4. Has a release been delayed because you could not tell whether a change helped?
+5. Which graders do you trust least? Have you checked them against human labels?
+6. Have you caught an agent gaming a test? How?
+7. Has a customer, reviewer or auditor asked for reliability evidence? What did you send?
+8. Which tools did you try for this, and why did you keep or drop each one?
+9. Who would sign the purchase order, and from which budget?
+10. If this problem vanished, what would you do with the time or money saved?
 
 ## 5. Detailed Porter analysis
 
@@ -182,9 +398,9 @@ The ratings below are our judgement for a small new entrant. "High" means the fo
 
 **Drivers.** Many products share similar features, basic tiers are free, and large owners can use evaluation to sell something else.
 
-**Evidence.** In 2026, [Langfuse joined ClickHouse](https://langfuse.com/blog/joining-clickhouse), [Galileo went to Cisco](https://blogs.cisco.com/news/cisco-announces-the-intent-to-acquire-galileo) and Arize went to Dynatrace. OpenAI [announced a deal for Promptfoo](https://openai.com/index/openai-to-acquire-promptfoo/) in March; the project now says it is [part of OpenAI and still MIT licensed](https://github.com/promptfoo/promptfoo), although we found no formal closing announcement. Independents remain well funded. Braintrust raised [$80 million](https://www.braintrust.dev/blog/announcing-series-b).
+**Evidence.** In 2026, [Langfuse joined ClickHouse](https://langfuse.com/blog/joining-clickhouse), [Galileo went to Cisco](https://blogs.cisco.com/news/cisco-announces-the-intent-to-acquire-galileo), [closing on 22 May](https://www.cisco.com/site/us/en/about/corporate-development/acquisitions/galileo/index.html) as Splunk Agent Observability, and Arize went to Dynatrace. OpenAI [announced a deal for Promptfoo](https://openai.com/index/openai-to-acquire-promptfoo/) in March; the project now says it is [part of OpenAI and still MIT licensed](https://github.com/promptfoo/promptfoo), although we found no formal closing announcement. Independents remain well funded. Braintrust raised [$80 million](https://www.braintrust.dev/blog/announcing-series-b).
 
-**Counter-evidence.** Evaluation use is rising, and large financings show that investors still see room. Some deals reduce independent choice: Helicone moved to [maintenance mode](https://www.mintlify.com/blog/mintlify-acquires-helicone). Neutrality may therefore have value, though we have no buyer evidence for that.
+**Counter-evidence.** Evaluation use is rising, and large financings show that investors still see room. Some deals reduce independent choice: Helicone was to [continue in maintenance mode](https://www.mintlify.com/blog/mintlify-acquires-helicone) after its sale. Neutrality may therefore have value, though we have no buyer evidence for that.
 
 **Trend, 12 to 24 months: rising.** Expect more bundling and lower prices for judge calls and hosted runs.
 
@@ -194,9 +410,9 @@ The ratings below are our judgement for a small new entrant. "High" means the fo
 
 **Drivers.** Coding agents and open components lower the cost of a first version. Customers can also use them to build their own. Trust, distribution, good task data and validated graders take longer to acquire.
 
-**Evidence.** One engineer describes a useful harness of [about 200 lines of Python](https://tanayshah.dev/blog/building-my-own-agent-eval-harness/). This is one anecdote, but it fits the spread of open tools. New money continues to arrive, including [$50 million for Patronus AI](https://patronus.ai/blog/announcing-our-50m-series-b).
+**Evidence.** One engineer describes a useful harness of [about 200 lines of Python](https://tanayshah.dev/blog/building-my-own-agent-eval-harness/). This is one anecdote, but it fits the spread of open tools. New money continues to arrive, including [$50 million for Patronus AI](https://patronus.ai/blog/announcing-our-50m-series-b). Entrants aimed squarely at agent evaluation raised more than $100 million between them in 2026: Judgment Labs ($32M), Raindrop ($50M in total) and Vals AI ($40M) (§3.7).
 
-**Counter-evidence.** Promptfoo claimed [more than 350,000 developers](https://www.promptfoo.dev/blog/promptfoo-joining-openai/) when it was sold. Security also raises the bar: Braintrust confirmed [unauthorised access to an account holding customer model keys](https://techcrunch.com/2026/05/06/ai-evaluation-startup-braintrust-confirms-breach-tells-every-customer-to-rotate-sensitive-keys/) and asked customers to rotate them.
+**Counter-evidence.** Promptfoo claimed [more than 350,000 developers](https://www.promptfoo.dev/blog/promptfoo-joining-openai/) when it was sold. Security also raises the bar: Braintrust confirmed [unauthorised access to an account holding customer model keys](https://techcrunch.com/2026/05/06/ai-evaluation-startup-braintrust-confirms-breach-tells-every-customer-to-rotate-sensitive-keys/) and asked customers to rotate them, while saying there was no evidence of a breach.
 
 **Trend: rising for basic tools, stable for trusted evidence.** Software gets easier to copy. A record of validated decisions does not.
 
@@ -206,7 +422,7 @@ The ratings below are our judgement for a small new entrant. "High" means the fo
 
 **Drivers.** Kensa depends on model providers for judges and simulated users, on compute, and sometimes on experts for labels. Price pressure is easing, but suppliers control model retirement and behaviour.
 
-**Evidence.** Anthropic promises [at least 60 days' notice](https://platform.claude.com/docs/en/about-claude/model-deprecations) before retiring a public model. Its newest API version also [rejects temperature settings](https://platform.claude.com/docs/en/api/migration-2026-10-21), including zero. OpenAI gave notice on 14 October that GPT-4.1 and GPT-4o would [shut down on 14 January](https://developers.openai.com/api/docs/deprecations). Each change can break comparison with an older baseline.
+**Evidence.** Anthropic promises [at least 60 days' notice](https://platform.claude.com/docs/en/about-claude/model-deprecations) before retiring a public model. Its 2026-10-21 API version also [rejects temperature settings](https://platform.claude.com/docs/en/api/migration-2026-10-21), even at default values. OpenAI gave notice on 14 October that GPT-4.1 and GPT-4o would [shut down on 14 January](https://developers.openai.com/api/docs/deprecations). Each change can break comparison with an older baseline. For a focused evidence layer, Harbor is also a supplier: it provides the task substrate, and its pages do not name an owner (§3.7).
 
 **Counter-evidence.** Several model and sandbox suppliers compete. GPT-OSS-120B was the most human-aligned judge in [one tool-calling study](https://aclanthology.org/2026.emnlp-main.659.pdf). That result covers structured plans, not long trajectories, and a 120B model is not a typical laptop model.
 
@@ -242,7 +458,7 @@ The ratings below are our judgement for a small new entrant. "High" means the fo
 
 Complementors make Kensa more useful. They include Harbor and Inspect, agent frameworks, build pipelines, trace standards, auditors and certifiers. Harbor is the most important. Its tasks are used by [Verifiers](https://github.com/PrimeIntellect-ai/verifiers/blob/HEAD/docs/harbor.md) and [NeMo Gym](https://github.com/NVIDIA-NeMo/Gym/blob/HEAD/environment_servers/harbor/README.md), and its trajectory format is [exported by Inspect](https://github.com/UKGovernmentBEIS/inspect_ai/blob/HEAD/docs/eval-logs.qmd).
 
-**Counter-evidence.** Complementors can become rivals. Harbor could add intervals and pass^k to its core, and AIUC both sets a standard and tests against it. Build-pipeline demand is also immature, with only 15% gating in the TestMu sample.
+**Counter-evidence.** Complementors can become rivals. Harbor could add intervals and pass^k to its core, and AIUC both sets a standard and tests against it. This is already happening: Harbor now hosts [RewardHackBench](https://hub.harborframework.com/datasets/harbor/rewardhackbench/latest) for detecting cheating, and runs a paid Hub. Build-pipeline demand is also immature, with only 15% gating in the TestMu sample.
 
 **Trend: strengthening, with higher dependence.**
 
@@ -250,16 +466,49 @@ Complementors make Kensa more useful. They include Harbor and Inspect, agent fra
 
 ### 5.8 Summary and overall attractiveness
 
-| Force | Rating | 12 to 24 month trend | Strongest counterpoint | Response for Kensa |
-|---|---|---|---|---|
-| Rivalry | High | Rising | Demand is growing | Complement harnesses; stay neutral |
-| New entrants | High (basic); moderate (trusted) | Rising; stable | Trust and distribution are slow to earn | Publish validity evidence |
-| Suppliers | Moderate | Price falling; continuity risk stable or rising | Open-weight judges | Code first; re-calibration |
-| Buyers | High | Stable | Baselines and audit history are sticky | Clean export; sell ongoing assurance |
-| Substitutes | High | Rising | Bundles leave multi-system gaps | Win on time to a trusted decision |
-| Complementors (sixth lens) | Helpful, conflicted | Strengthening | Partners can absorb the feature | Support at least two ecosystems |
+Revised on 29 December to rate each force twice, because the report draws two conclusions.
 
-**Overall: low attractiveness for a general harness, moderate for a focused evidence layer.** The moderate rating is conditional. It depends on customers valuing independent, repeatable evidence enough to pay, and that is untested.
+| Force | General harness | Focused evidence layer | Trend, 12 to 24 months | Strongest counterpoint | Response for Kensa |
+|---|---|---|---|---|---|
+| Rivalry | High | Medium-high | Rising | Few products issue a release decision | Complement harnesses; stay neutral |
+| New entrants | High | Moderate-high (raised on 29 Dec) | Rising | Trust and distribution are slow to earn | Publish validity evidence; win reviewers first |
+| Suppliers | Moderate | Moderate-high (raised on 29 Dec) | Price falling; continuity risk rising | Open-weight judges; several sandbox providers | Code first; re-calibration; Inspect importer early |
+| Buyers | High | Moderate-high | Stable | Baselines and audit history are sticky, if adopted | Clean export; sell ongoing assurance |
+| Substitutes | High | High | Rising | Bundles leave multi-system gaps | Win on time to a trusted decision |
+| Complementors (sixth lens) | Helpful | Helpful, conflicted | Strengthening, with more dependence | Partners can absorb the feature | Support at least two ecosystems |
+
+**Overall: low attractiveness for a general harness, moderate but under pressure for a focused evidence layer.** The moderate rating now rests on two untested conditions. Customers must value independent, repeatable evidence enough to pay. And Kensa's evidence record must be accepted by assurers or enterprise buyers before Harbor, a cloud or a funded entrant sets the format.
+
+### 5.9 Validation of this analysis (added 29 December)
+
+**Sources.** Every link in this section was re-opened on 29 December. Of 28 claims checked, 24 were confirmed and 4 held only in part; none was contradicted. The four were reworded above, along with two related claims in §4:
+
+- Helicone's maintenance mode was a stated plan, not a reported status.
+- Braintrust said there was no evidence of a breach.
+- Anthropic's temperature rule applies "even at default values"; zero is not mentioned.
+- TestMu's 4% is the share of respondents who name eval tooling as their main AI testing spend, not a share of budget (§4.2).
+- The Arize price was about $815M in cash plus equity (§4.1).
+- Galileo's sale has closed (§5.2).
+
+**Boundary.** §5.1 places observability suites outside the industry, but §5.2 counts Langfuse, Galileo and Arize as rivals. Both readings hold: these suites are rivals for offline evaluation and substitutes for release evidence.
+
+**Factors not rated above.**
+- **Switching costs:** these exist for datasets, calibrated judges and baselines. OpenAI's Evals shutdown forced users to migrate by hand.
+- **Data and network effects:** none exist today. The candidates are a confirmed-failure library, calibration sets kept across model versions, and an evidence format that reviewers accept. This is the only durable moat available, and it must be designed in from Stage 1.
+- **Capital:** building is cheap; earning trust is expensive, through assurer relationships and validity studies.
+
+**Stress test.**
+- *For higher attractiveness:* consolidation leaves few neutral vendors. Model vendors and observability owners cannot credibly grade themselves. Gartner's cancellation forecast creates pressure for proof, and certification needs evidence. Two reviewers accepting the format would raise the rating to moderate-high.
+- *For lower attractiveness:* Harbor ships intervals and a gate; the clouds give statistics away; Raindrop or Judgment Labs adds cross-harness decisions; buyers accept certificates without looking at evidence. Harbor shipping pass^k and intervals in core in 2027, or Experiment 2 changing no decision, would lower the rating to low.
+- Neither case changes the recommendation. Both point to one test: can Kensa's record be accepted by reviewers before incumbents copy the features? Experiments 1, 2 and 8 answer it.
+
+**SWOT cross-check (Kensa, planned).**
+
+| Strengths | Weaknesses | Opportunities | Threats |
+|---|---|---|---|
+| Sound measurement principles; neutral by design; local-first data handling | No code, customers or data; small team; depends on Harbor; statistical rules overstate small samples (§6.3) | Neutrality gap after consolidation; certification needs evidence; long-horizon agents make single runs useless; EU duties from Dec 2027 | Incumbents or funded entrants ship the decision layer; certificates replace evidence; price compression |
+
+The SWOT agrees with the five forces. It adds one point the forces understate: Kensa's limiting factor is time to evidence of demand, not technology.
 
 ## 6. Assessment of the current architecture and design against the research
 
@@ -427,6 +676,36 @@ The basic statistics should stay open, because hiding the method would weaken tr
 
 This choice gives up some control and makes Harbor a dependency. An Inspect importer should follow soon after to reduce that risk. The full MCP federation protocol should wait until two outside systems ask to use it.
 
+### 7.7 Deployment: hosted or self-hosted (added 29 December)
+
+**What competitors do.**
+
+| Vendor | Model | Source |
+|---|---|---|
+| Braintrust | Three options: SaaS; bring-your-own-cloud, where Braintrust runs the data plane in the customer's account; and self-hosted data plane with Braintrust's control plane | [Braintrust docs](https://docs.braintrust.dev/admin/deployment/index) |
+| LangSmith | Managed by default. Self-hosting is an add-on to the Enterprise plan "for its largest, most security-conscious customers", needing a licence key and Kubernetes | [LangChain docs](https://docs.langchain.com/langsmith/self-hosted) |
+| Langfuse | Open core: MIT-licensed self-hosting. Revenue comes from Langfuse Cloud and enterprise modules (SCIM, audit log, retention) | [Langfuse](https://langfuse.com/handbook/chapters/monetization) |
+| Arize | Phoenix is open source and self-hostable; AX offers private deployment | [Arize](https://arize.com/resources/self-hosted-ai-observability/) |
+
+**What buyers need.**
+
+- *Data residency.* Data residency, self-hosting mandates and air-gapped environments rule out SaaS-only platforms for many regulated organisations ([Olson](https://randalolson.com/2026/02/20/top-ai-evaluation-tools-for-enterprises-2026)).
+- *Hosted judges.* With a SaaS evaluator, every prompt and tool output sent for grading leaves the organisation's boundary ([Splunk](https://www.splunk.com/en_us/blog/observability/ai-on-premises.html)).
+- *Security.* Security and compliance is the top blocker for 33% of teams (§4.5).
+- *Stored keys.* Braintrust's key-rotation incident shows the cost of holding customer keys (§5.3).
+- *Managed features.* The deepest managed features, such as hosted judges and CI gates, sit with SaaS-first platforms ([Groundcover](https://www.groundcover.com/guides/ai-observability-evaluation-platforms-compared)).
+- *Open-core adoption.* A third-party teardown reports 8,000+ self-hosted Langfuse instances ([DEV](https://dev.to/beton/langfuse-pricing-teardown-2026-2pi9)).
+
+**Options for Kensa.**
+
+| Option | For | Against |
+|---|---|---|
+| Hosted first | Recurring revenue; shared history and baselines; easy reviewer verification | Conflicts with the spec's local-first design, SEC-01 and the non-goal "a multi-tenant service in the first release"; blocks regulated buyers; Kensa would hold customer transcripts |
+| Local and self-hosted first | Matches the spec; no data leaves the customer; open core drives adoption, as at Langfuse; fastest POC | Revenue needs a paid tier; no shared history across customers |
+| **Hybrid later: a hosted control plane with a customer-run data plane** | Proven by Braintrust; Kensa hosts decisions and records, while transcripts and test data stay with the customer | Hardest to build; needs an architecture change and a security review |
+
+**Recommendation.** Build the POC and Stage 1 as local and self-hostable, as the specification already requires. Design the store and the evidence record so that a hosted control plane can be added at Stage 2 as the paid Team tier. Transcripts stay in the customer's data plane. *Inference:* this keeps Kensa trustworthy to the buyers who most need neutral evidence, and still leaves room for recurring revenue. The hosted step is an architecture change, and the owner decides it when Stage 2 starts.
+
 ## 8. Where Kensa could differentiate
 
 The ranking weighs evidence of need, distance from alternatives, fit with the design and the chance of a paid test. These are inferences. No area has confirmed willingness to pay.
@@ -435,7 +714,7 @@ The ranking weighs evidence of need, distance from alternatives, fit with the de
 
 - **Idea and buyer:** turn results from an existing harness into "ready", "not ready" or "not enough evidence" for a declared use. For engineering leads at agent vendors.
 - **Need:** only [12% are very confident](https://www.langchain.com/state-of-agent-engineering) of quickly detecting a production regression. That suggests a need but does not show purchase intent.
-- **Closest alternative:** MLflow has paired tests and regression checks; Inspect has clustered errors; NeMo Gym plans repeats. They are close on statistics. We did not find the full combination with pass^k and judge gate rights documented in one tool.
+- **Closest alternative:** MLflow has paired tests and regression checks; Inspect has clustered errors; NeMo Gym plans repeats. They are close on statistics. We did not find the full combination with pass^k and judge gate rights documented in one tool. *Added 29 December:* Raindrop posts a pre-merge verdict within its own platform, and Foundry labels thin evidence "Inconclusive" within Azure (§3.8). Kensa's distance from these is neutrality across harnesses, plus a record bound to a declared policy.
 - **Already in the design:** MET-01 to 04, SUITE-04, JUDGE-05 and SVC-05.
 - **Build or change:** Harbor import, clustered intervals, declared decision margins and FED-03 by file.
 - **Defensibility:** low for code, medium if reports and baselines become trusted.
@@ -451,7 +730,7 @@ The ranking weighs evidence of need, distance from alternatives, fit with the de
 - **Build or change:** hack labels, scoring policy, sensitivity view and isolated verifier. These need new requirement IDs.
 - **Defensibility:** medium if Kensa builds a permissioned set of confirmed failures.
 - **Test and kill rule:** Experiment 6: audit 30 existing trials from each of five teams. Drop it as a selling point if fewer than two audits find a confirmed issue that changes a task result or decision.
-- **Confidence:** medium.
+- **Confidence:** medium. *Revised 29 December: low as a standalone offer.* Harbor's RewardHackBench and HUD's QA agents now cover detection (§3.7). Kensa should use their detectors and own the scoring policy and its effect on the decision.
 
 ### 8.3 Rank 3: judge calibration that survives model changes
 
@@ -502,13 +781,13 @@ The ranking weighs evidence of need, distance from alternatives, fit with the de
 | Rank | Area | Need evidence | Distance from alternatives | Defensibility | Confidence | Role |
 |---|---|---|---|---|---|---|
 | 1 | Release decision | Medium | Medium | Low to medium | Medium | **Lead product** |
-| 2 | Run integrity | Strong technical, weak commercial | Medium | Medium | Medium | **Part of the lead product** |
+| 2 | Run integrity | Strong technical, weak commercial | Small (revised 29 Dec) | Medium as policy; low as detection | Low on its own | **Part of the lead product, never sold alone** |
 | 3 | Calibration lifecycle | Medium | Small to medium | Medium | Medium | Next paid feature |
 | 4 | Builder and built agent | Strong technical, no buyer | Medium | Medium | Low (market) | Separate experiment |
 | 5 | Efficient trials | Strong cost evidence | Small | Low | Medium | Feature |
 | 6 | Restricted-data evidence | Vendor evidence only | Small | Low to medium | Low | Wait for a partner |
 
-**Pursue ranks 1 and 2 first, as one report.** The decision gives the user a reason to act; the integrity check gives them a reason to trust it. Their data also supports later calibration work.
+**Pursue ranks 1 and 2 first, as one report.** The decision gives the user a reason to act; the integrity check gives them a reason to trust it. Their data also supports later calibration work. *Added 29 December:* the report should implement the emerging IETF evidence drafts (§3.8), so that the record can travel to a reviewer.
 
 **Do not compete in** tracing and dashboards, general sandbox hosting, generic model-judge APIs, public leaderboards, reinforcement-learning environments for labs, voice simulation, or broad red-team suites. These areas have established or better-funded suppliers. "Local-first", "MCP-native" and "runs k trials" should be product properties, not headline differentiators.
 
@@ -538,6 +817,7 @@ Stage 0 needs almost no new software, because the largest uncertainty is demand.
 | 5 | Is meta evaluation a business? | Contact 15 smaller builder platforms; run a 10-task pilot with 3 builds per task | Three share real tasks and one pays at least $8,000 | No payment after 15 contacts and 3 pilots: keep as research only |
 | 6 | Do integrity checks matter? | Audit 30 existing trials from each of 5 teams | At least 2 audits find a confirmed issue that changes a task result or decision | Fewer than 2 do: drop it as a selling point |
 | 7 | Does the paid product stick? | Follow the first 5 paid pilots for 90 days | At least 3 use it on two or more releases and renew | Fewer than 2 renew: stop commercial work |
+| 8 | Will reviewers accept the record? (added 29 Dec) | Take one evidence record to three assurers or enterprise risk teams | At least 2 say it would replace or shorten part of their review | None would accept it: keep it internal and rethink the format |
 
 These thresholds are decision rules chosen by us. The samples are too small to estimate the wider market. Agree the thresholds before the tests begin. A result between pass and kill allows one revision and one repeat.
 
@@ -572,7 +852,7 @@ These thresholds are decision rules chosen by us. The samples are too small to e
 
 ## Sources
 
-Links were read on 23 to 24 December 2026 (UTC) for the research notes or for this report. Links to repository files point to the current version and may change.
+Links were read on 23 to 24 December 2026 (UTC) for the research notes or for this report. Links to repository files point to the current version and may change. Sources added in the 29 December revision are listed separately at the end.
 
 - **aclanthology.org:** [2026.emnlp-main.659.pdf](https://aclanthology.org/2026.emnlp-main.659.pdf), [2026.acl-long.2192](https://aclanthology.org/2026.acl-long.2192/)
 - **aisi.gov.uk:** [research/knowing-when-to-stop-bayesian-optimal-stopping-for-llm-evaluations](https://www.aisi.gov.uk/research/knowing-when-to-stop-bayesian-optimal-stopping-for-llm-evaluations)
@@ -629,3 +909,63 @@ Links were read on 23 to 24 December 2026 (UTC) for the research notes or for th
 - **techcrunch.com:** [2026/05/06/ai-evaluation-startup-braintrust-confirms-breach-tells-every-customer-to-rotate-sensitive-keys](https://techcrunch.com/2026/05/06/ai-evaluation-startup-braintrust-confirms-breach-tells-every-customer-to-rotate-sensitive-keys/)
 - **testmuai.com:** [research/state-of-ai-in-quality-engineering](https://www.testmuai.com/research/state-of-ai-in-quality-engineering/)
 - **vals.ai:** [benchmarks/terminal-bench-4-1](https://www.vals.ai/benchmarks/terminal-bench-4-1)
+
+### Sources added on 29 December 2026
+
+Read on 29 December 2026 (UTC). Aggregator and review sites are third-party and are used only where the text says so.
+
+- **accel.com:** [jobs/scale-ai/evals-engineer-applied-ai](https://jobs.accel.com/companies/scale-ai/jobs/72061344-evals-engineer-applied-ai)
+- **ai.engineer:** [orgs/scorecard](https://ai.engineer/orgs/scorecard)
+- **aifunding.me:** [ai-agent-funding](https://aifunding.me/ai-agent-funding)
+- **aitrendtool.com:** [tools/braintrust](https://aitrendtool.com/tools/braintrust)
+- **anthropic.com:** [The 2026 State of AI Agents Report](https://resources.anthropic.com/hubfs/The%202026%20State%20of%20AI%20Agents%20Report.pdf)
+- **arr.club:** [langchain](https://www.arr.club/langchain)
+- **arxiv.org:** [html/2602.07150v2](https://arxiv.org/html/2602.07150v2), [html/2606.08960](https://arxiv.org/html/2606.08960), [pdf/2511.04133v2](https://arxiv.org/pdf/2511.04133v2)
+- **atlan.com:** [how-enterprises-use-ai-agents](https://atlan.com/know/ai-agent/how-enterprises-use-ai-agents.md)
+- **autogpt.net:** [ai-tool/braintrust-review](https://autogpt.net/ai-tool/braintrust-review/)
+- **aws.amazon.com:** [marketplace/pp/prodview-vmzygmggk4gms](https://aws.amazon.com/marketplace/pp/prodview-vmzygmggk4gms)
+- **cbinsights.com:** [company/confident-ai](https://cbinsights.com/company/confident-ai)
+- **cfodive.com:** [finance-teams-ramp-agentic-ai-adoption-zapier-survey](https://www.cfodive.com/news/finance-teams-ramp-agentic-ai-adoption-zapier-survey/874855/)
+- **cisco.com:** [acquisitions/galileo](https://www.cisco.com/site/us/en/about/corporate-development/acquisitions/galileo/index.html)
+- **datatracker.ietf.org:** [draft-gruszka-signed-evaluation-receipts-04](https://datatracker.ietf.org/doc/html/draft-gruszka-signed-evaluation-receipts-04), [draft-schrock-agent-qualification-statements](https://datatracker.ietf.org/doc/draft-schrock-agent-qualification-statements/)
+- **dev.to:** [what-enterprise-ai-procurement-teams-are-actually-asking-for-in-2026](https://dev.to/t49qnsx7qtkpanks/what-enterprise-ai-procurement-teams-are-actually-asking-for-in-2026-and-how-to-not-fail-the-rfp-2pd6)
+- **developers.googleblog.com:** [agent-and-model-evaluations-in-gemini-enterprise-agent-platform-are-now-ga](https://developers.googleblog.com/en/agent-and-model-evaluations-in-gemini-enterprise-agent-platform-are-now-ga/)
+- **dir.texas.gov:** [AI Vendor Questions (Dec 2026)](https://dir.texas.gov/sites/default/files/2026-12/AI%20Vendor%20Questions.pdf)
+- **docs.aws.amazon.com:** [bedrock-agentcore/latest/devguide/evaluations.html](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/evaluations.html)
+- **docs.hud.ai:** [platform/introduction](https://docs.hud.ai/platform/introduction)
+- **docs.langchain.com:** [langsmith/pricing-faq](https://docs.langchain.com/langsmith/pricing-faq), [langsmith/changelog.md](https://docs.langchain.com/langsmith/changelog.md)
+- **docs.nvidia.com:** [nemo/evaluator/tutorials/quality-gate.md](https://docs.nvidia.com/nemo/evaluator/tutorials/quality-gate.md)
+- **enterprisedna.co:** [company/braintrust](https://enterprisedna.co/resources/ai-map/company/braintrust/)
+- **feature.theinformation.com:** [lightspeed-backed-agent-evaluation-startups-back-back-rounds](https://feature.theinformation.com/newsletters/ai-agenda/lightspeed-backed-agent-evaluation-startups-back-back-rounds)
+- **fourweekmba.com:** [nearly-1-in-3-new-yc-startups-pitch-an-ai-agent](https://fourweekmba.com/ai-nearly-1-in-3-new-yc-startups-pitch-an-ai-agent-up-from-17/), [new-ai-jobs](https://fourweekmba.com/new-ai-jobs/)
+- **gartner.com:** [task-specific agents in 40% of enterprise apps](https://www.gartner.com/en/newsroom/press-releases/2025-08-26-gartner-predicts-40-percent-of-enterprise-apps-will-feature-task-specific-ai-agents-by-2026-up-from-less-than-5-percent-in-2025), [over 40% of agentic projects cancelled by 2027](https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027), [reviews/amazon-bedrock-agentcore-evaluations](https://www.gartner.com/reviews/product/amazon-bedrock-agentcore-evaluations)
+- **getmaxim.ai:** [product/agent-simulation-evaluation](https://www.getmaxim.ai/product/agent-simulation-evaluation)
+- **github.com:** [harbor-framework/harbor](https://github.com/harbor-framework/harbor), [konica/agent-tutor/issues/347](https://github.com/konica/agent-tutor/issues/347)
+- **harborframework.com:** [home](https://harborframework.com), [RewardHackBench](https://hub.harborframework.com/datasets/harbor/rewardhackbench/latest)
+- **ietf.org:** [draft-abak-ai-evaluation-claim-preservation-01](https://www.ietf.org/ietf-ftp/internet-drafts/draft-abak-ai-evaluation-claim-preservation-01.html), [draft-thaha-scitt-agent-execution-evidence-01](https://www.ietf.org/archive/id/draft-thaha-scitt-agent-execution-evidence-01.html)
+- **inspect.aisi.org.uk:** [CHANGELOG](https://inspect.aisi.org.uk/CHANGELOG.html), [setting-limits](https://inspect.aisi.org.uk/setting-limits.html)
+- **judgmentlabs.ai:** [blogs/announcing-32m-led-by-lightspeed](https://www.judgmentlabs.ai/blogs/announcing-32m-led-by-lightspeed)
+- **justainews.com:** [judgment-labs-raises-32m](https://justainews.com/ai-compliance/ai-development/judgment-labs-raises-32m-to-build-the-improvement-layer-for-ai-agents/)
+- **langchain.com:** [resources/agent-evals](https://www.langchain.com/resources/agent-evals)
+- **langfuse.com:** [blog/2026-05-31-langfuse-may-update](https://langfuse.com/blog/2026-05-31-langfuse-may-update), [handbook/.../clickhouse.md](https://langfuse.com/handbook/product-engineering/infrastructure/clickhouse.md)
+- **learn.microsoft.com:** [azure/foundry/how-to/evaluate-results](https://learn.microsoft.com/en-us/azure/foundry/how-to/evaluate-results)
+- **primitivesai.substack.com:** [the-ai-agent-infrastructure-stack](https://primitivesai.substack.com/p/the-ai-agent-infrastructure-stack)
+- **pypi.org:** [cigate](https://pypi.org/project/cigate/)
+- **scworld.com:** [why-traditional-procurement-breaks-down-for-ai-risk-and-governance](https://www.scworld.com/perspective/why-traditional-procurement-breaks-down-for-ai-risk-and-governance)
+- **siliconangle.com:** [braintrust-breaks-80m-series-b](https://siliconangle.com/2026/02/17/braintrust-breaks-80m-series-b-funding-round-become-observability-layer-ai/)
+- **splunk.com:** [acquisitions/galileo](https://www.splunk.com/en_us/about-splunk/acquisitions/galileo.html)
+- **techcrunch.com:** [vals-backed-by-andreessen-horowitz](https://techcrunch.com/2026/09/19/vals-backed-by-andreessen-horowitz-is-looking-to-become-the-gold-standard-for-ai-benchmarking/)
+- **techtarget.com:** [Dynatrace-acquires-Arize-for-AI-agent-development](https://www.techtarget.com/it-strategy/news/366648773/Dynatrace-acquires-Arize-for-AI-agent-development)
+- **thenewstack.io:** [raindrop-simulations-ai-agents](https://thenewstack.io/raindrop-simulations-ai-agents/)
+- **thenextweb.com:** [raindrop-series-a-50m](https://thenextweb.com/news/raindrop-series-a-50m-crv-agent-failures-simulations), [coval-28m-series-a](https://thenextweb.com/news/coval-28m-series-a-voice-ai-testing)
+- **wipfli.com:** [getting-to-know-aiuc-1-certification](https://www.wipfli.com/insights/articles/getting-to-know-aiuc-1-certification)
+- **zapier.com:** [ai-agents-survey](https://zapier.com/blog/ai-agents-survey/)
+- **zeltser.com:** [aiuc-1-cert](https://zeltser.com/aiuc-1-cert)
+- **arize.com:** [resources/self-hosted-ai-observability](https://arize.com/resources/self-hosted-ai-observability/)
+- **dev.to:** [beton/langfuse-pricing-teardown-2026](https://dev.to/beton/langfuse-pricing-teardown-2026-2pi9)
+- **docs.braintrust.dev:** [admin/deployment](https://docs.braintrust.dev/admin/deployment/index)
+- **docs.langchain.com:** [langsmith/self-hosted](https://docs.langchain.com/langsmith/self-hosted)
+- **groundcover.com:** [ai-observability-evaluation-platforms-compared](https://www.groundcover.com/guides/ai-observability-evaluation-platforms-compared)
+- **langfuse.com:** [handbook/chapters/monetization](https://langfuse.com/handbook/chapters/monetization)
+- **randalolson.com:** [top-ai-evaluation-tools-for-enterprises-2026](https://randalolson.com/2026/02/20/top-ai-evaluation-tools-for-enterprises-2026)
+- **splunk.com:** [blog/observability/ai-on-premises](https://www.splunk.com/en_us/blog/observability/ai-on-premises.html)
